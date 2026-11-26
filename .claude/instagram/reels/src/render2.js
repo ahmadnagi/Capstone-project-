@@ -7,6 +7,9 @@ const [,, html, timesPath, total, mode, out, ...rest] = process.argv; const FPS 
   p.on('pageerror', e => { console.error('PAGEERR', e.message); process.exitCode = 1; });
   await p.addInitScript(([t, tot, sh, bg, gl]) => { window.TIMES = t; window.TOTAL = tot; if (sh) window.SHIRT = sh; if (bg) window.BG = bg; if (gl) window.GLASSES = gl; }, [JSON.parse(fs.readFileSync(timesPath)), +total, process.env.SHIRT || '', process.env.BG || '', process.env.GLASSES || '']);
   await p.goto('file://' + html); await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(async () => { if (typeof FACE === 'undefined') return; const srcs = Object.values(FACE).flatMap(f => [f[0], f[3]]).filter(Boolean);
+    await Promise.all(srcs.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src; })));
+    const svg = document.getElementById('stage'); svg.innerHTML = srcs.map(s => `<image href="${s}" width="1" height="1" opacity="0"/>`).join(''); await new Promise(r => setTimeout(r, 300)); });
   if (mode === 'events') { for (let f = 0; f < Math.ceil(+total*FPS); f++) await p.evaluate(t => render(t), f/FPS); fs.writeFileSync(out, JSON.stringify(await p.evaluate(() => window.__ev))); }
   else if (mode === 'preview') {
     for (const t of rest) { await p.evaluate(t => render(t), +t); await p.screenshot({ path: `${out}/f_${t}.png` }); }

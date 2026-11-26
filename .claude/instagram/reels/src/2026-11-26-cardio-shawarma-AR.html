@@ -380,14 +380,12 @@ function runner(o){
   const ph=t*9*sp, bob=-9*Math.abs(Math.sin(ph))*Math.min(sp,1);
   let g=`<g transform="translate(${o.x} ${o.y}) scale(${o.s})" opacity="${o.alpha??1}">`;
   // treadmill behind and under the runner
-  g+=`<rect x="56" y="300" width="16" height="300" rx="6" fill="#3a3f4b"/><rect x="348" y="300" width="16" height="300" rx="6" fill="#3a3f4b"/>`;
-  g+=`<rect x="40" y="296" width="70" height="14" rx="7" fill="#4a505c"/><rect x="310" y="296" width="70" height="14" rx="7" fill="#4a505c"/>`;
-  g+=`<path d="M30 600 L390 600 L410 646 L10 646 Z" fill="#23262c"/>`;
-  const off=(t*260*sp)%60;
-  for(let k=-1;k<8;k++){ const y=604+((k*60+off)%60)*0+0; }
-  for(let k=0;k<7;k++){ const x=30+((k*60+off)%420); if(x<390) g+=`<line x1="${x}" y1="606" x2="${x-14}" y2="640" stroke="#3b3f48" stroke-width="4"/>`; }
-  g+=`<rect x="6" y="642" width="408" height="14" rx="6" fill="#3a3f4b"/>`;
-  g+=`<ellipse cx="210" cy="600" rx="150" ry="10" fill="rgba(0,0,0,.35)"/>`;
+  // belt seen from the front: narrow at the back, wide at the front, slats sliding toward the camera
+  g+=`<path d="M80 572 L340 572 L404 664 L16 664 Z" fill="#23262c"/>`;
+  const off=((t*1.6*sp)%1);
+  for(let k=0;k<5;k++){ const u=((k+off)/5), y=572+92*u*u, hw=130+64*u*u; g+=`<line x1="${210-hw}" y1="${y}" x2="${210+hw}" y2="${y}" stroke="#3b4048" stroke-width="${2+4*u}"/>`; }
+  g+=`<path d="M10 662 L410 662 L404 678 L16 678 Z" fill="#3a3f4b"/>`;
+  g+=`<ellipse cx="210" cy="604" rx="140" ry="10" fill="rgba(0,0,0,.35)"/>`;
   g+=`<g transform="translate(0 ${bob})">`;
   // legs: knees lift alternately
   for (const side of [-1,1]){
@@ -413,7 +411,11 @@ function runner(o){
     g+=`<circle cx="${hx}" cy="${hy}" r="16" fill="${skin}"/>`;
   }
   g+=photoHead(o.mood||'breath', st, t, 210, 92, 0, 290);
-  return g+`</g></g>`;
+  g+=`</g>`;
+  // front of the treadmill, in front of the runner: two posts, console with a speed read-out, handlebar
+  g+=`<path d="M40 664 L58 420" stroke="#5b616c" stroke-width="18" stroke-linecap="round"/><path d="M380 664 L362 420" stroke="#5b616c" stroke-width="18" stroke-linecap="round"/>`;
+  g+=`<rect x="44" y="400" width="332" height="22" rx="11" fill="#7a808b"/>`;
+  return g+`</g>`;
 }
 function runnerAt(o){ const s=o.s*0.636, cx=o.x+260*o.s, feet=Math.min(o.y+380*o.s+111,850); return runner({...o, s, x:cx-210*s, y:feet-650*s}); }
 
@@ -439,11 +441,17 @@ function plateIcon(x,y,s=1){
     <path d="M122 -40 Q136 -10 122 0 L122 34" stroke="#cfd3d8" stroke-width="6" stroke-linecap="round" fill="none"/>
   </g>`;
 }
-function treadIcon(x,y,s=1){
+function treadIcon(x,y,s=1,t=0){
+  // side view: long deck on rollers, front upright, angled console, handrail
+  const off=(t*120)%34; let belt='';
+  for(let k=0;k<8;k++){ const bx=-108+((k*34+off)%238); belt+=`<line x1="${bx}" y1="30" x2="${bx+10}" y2="30" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity=".55"/>`; }
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    <path d="M-70 30 L70 30 L84 50 L-84 50 Z" fill="#3a3f4b"/><rect x="-60" y="-50" width="10" height="80" rx="4" fill="#5b616c"/>
-    <rect x="-74" y="-56" width="54" height="16" rx="6" fill="#7a808b"/><rect x="-66" y="-80" width="44" height="26" rx="6" fill="#4a505c"/>
-    <rect x="-60" y="-74" width="32" height="14" rx="3" fill="#7dd3fc"/>
+    <path d="M-120 34 L118 34 Q132 34 132 46 L132 52 L-124 52 Q-132 52 -130 44 Z" fill="#4a505c"/>
+    <rect x="-116" y="24" width="232" height="12" rx="6" fill="#23262c"/>${belt}
+    <circle cx="-112" cy="56" r="9" fill="#2b2f36"/><circle cx="112" cy="56" r="9" fill="#2b2f36"/>
+    <path d="M96 30 L74 -66" stroke="#7a808b" stroke-width="14" stroke-linecap="round"/>
+    <path d="M44 -88 L104 -76 L96 -54 L40 -64 Z" fill="#5b616c"/><path d="M52 -82 L94 -74 L89 -62 L49 -69 Z" fill="#7dd3fc"/>
+    <path d="M60 -60 L-20 -50" stroke="#9aa1ab" stroke-width="9" stroke-linecap="round"/>
   </g>`;
 }
 function fatBlob(x,y,s,t){
@@ -557,7 +565,7 @@ function scene(t){
   if(t<S(9)){
     ev('scene',8,t,'whoosh'); const lt=L(8);
     svg+=runnerAt({...MAIN2,t,speed:0,strain:0,mood:'meh'});
-    svg+=treadIcon(395,135,1.3);
+    svg+=treadIcon(395,140,1.25,t);
     if(lt>T[8].dur*0.55){ ev('x8',1,t,'swish'); svg+=xMark(395,135,90,clamp((lt-T[8].dur*0.55)/0.35)); }
     return svg;
   }
@@ -580,7 +588,7 @@ function scene(t){
   ev('scene',13,t,'whoosh'); const lt=L(13), D=T[13].dur;
   const end=lt>D*0.78;
   svg+=runnerAt({...MAIN2,t,speed:1.1,strain:0.5,mood:end?'wink':'crave'});
-  svg+=treadIcon(250,135,1.0);
+  svg+=treadIcon(245,140,0.95,t);
   svg+=`<text x="395" y="150" text-anchor="middle" font-size="80" fill="#ff4d4d">≠</text>`;
   svg+=shawarma(545,125,0.9,-10);
   if(end){ ev('win',1,t,'ding'); svg+=confetti(lt-D*0.78); }

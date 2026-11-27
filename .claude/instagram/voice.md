@@ -139,3 +139,9 @@ Arabic.
 - **My keyword CTA, if I use one:** {{one Arabic or English word}}
 - **What the keyword sends them:** {{fill in}}
 - **Where my link goes:** {{fill in}}
+
+## Comment replies (from Coach Nagi, Nov 2026)
+
+Replies in the comments are street-casual and joking: "يا عم", "يا برنس", "يا معلم", light teasing, joke first.
+His own examples: "ماشي يا عم، خلي الشاورما تنفعك 😂" / "يا عم الشاورما حلوة مفيش كلام، بس متقنعش نفسك إن المشاية هتعوضك".
+Not polite-coach phrasing like "خليها، بس احسبها في أكل يومك".

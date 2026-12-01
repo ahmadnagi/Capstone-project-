@@ -451,9 +451,9 @@ function bubble(x,y,txt,p,flip=1){
 }
 
 // ---------- presenter: full body that walks, sways and points ----------
-function armIK(S,H,L1,L2){ let dx=H[0]-S[0], dy=H[1]-S[1]; let d=Math.hypot(dx,dy); d=clamp(d,Math.abs(L1-L2)+1,L1+L2-1);
+function armIK(S,H,L1,L2,side=1){ let dx=H[0]-S[0], dy=H[1]-S[1]; let d=Math.hypot(dx,dy); d=clamp(d,Math.abs(L1-L2)+1,L1+L2-1);
   const a=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1)), th=Math.atan2(dy,dx);
-  const e1=[S[0]+L1*Math.cos(th+a),S[1]+L1*Math.sin(th+a)], e2=[S[0]+L1*Math.cos(th-a),S[1]+L1*Math.sin(th-a)]; return e1[1]>e2[1]?e1:e2; }
+  const e1=[S[0]+L1*Math.cos(th+a),S[1]+L1*Math.sin(th+a)], e2=[S[0]+L1*Math.cos(th-a),S[1]+L1*Math.sin(th-a)]; return (e1[0]-S[0])*side>(e2[0]-S[0])*side?e1:e2; }
 const PS=0.8, PFEET=850;
 function toLocal(x,pt){ return [(pt[0]-(x-210*PS))/PS, (pt[1]-(PFEET-620*PS))/PS]; }
 function toStage(x,pt){ return [x-210*PS+pt[0]*PS, PFEET-620*PS+pt[1]*PS]; }
@@ -475,14 +475,14 @@ function presenter(o){
   let headTilt=0, hold=null;
   for(const side of [-1,1]){
     const S=[210+side*94,246];
-    let H=[210+side*92+3*Math.sin(t*2+side), 404+3*Math.sin(t*2.4)], fing=null;   // rest: hand on hip
-    const pose=o.pose||'hips';
-    if(pose==='open'){ const w=Math.sin(t*5+side)*10; H=[210+side*205, 150+w]; }
-    if(pose==='hang'){ H=[210+side*112+6*Math.sin(ph+(side>0?0:Math.PI))*walk, 470]; }
+    let H=[210+side*122+1.5*Math.sin(t*1.6+side), 472+1.5*Math.sin(t*1.9)], fing=null;   // rest: arms relaxed at the sides
+    const pose=o.pose||'hang';
+    if(pose==='open'){ const w=Math.sin(t*2.5+side)*4; H=[210+side*205, 170+w]; }
+    if(pose==='hang'){ H=[210+side*122+10*Math.sin(ph+(side>0?0:Math.PI))*walk, 472]; }
     if(pose==='drink' && side===1){ H=[300, 200]; hold=H; }
     if(tgt && side===pside){ const dx=tgt[0]-S[0], dy=tgt[1]-S[1], d=Math.hypot(dx,dy)||1, r=Math.min(226,d-40);
       const P=[S[0]+dx/d*r, S[1]+dy/d*r]; H=[lerp(H[0],P[0],pp), lerp(H[1],P[1],pp)]; fing=[dx/d,dy/d]; headTilt=clamp(dx/d*8,-8,8)*pp; }
-    const E=armIK(S,H,120,118);
+    const E=armIK(S,H,120,118,side);
     g+=`<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${skinD}" stroke-width="36" stroke-linecap="round"/>`;
     g+=`<circle cx="${S[0]}" cy="${S[1]}" r="25" fill="${shirt}"/>`;
     g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${skin}" stroke-width="30" stroke-linecap="round"/>`;
@@ -519,7 +519,7 @@ function scene(t){
     svg+=P(t,'skeptic',{target:[445,740],pointP:(lt-0.2)/0.3}); return svg; }
   // 2: "اشتغالة!" — line breaks, stamp, hands on hips
   if(at(2)){ ev('scene',2,t,'thud'); const lt=L(2), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
-    svg+=`<g transform="translate(${sh} 0)">`+shaker(230,770,1.35,0.8,{max:0.45,broken:clamp(lt/0.25)})+P(t,'judge',{pose:'hips',lean:-3})+`</g>`;
+    svg+=`<g transform="translate(${sh} 0)">`+shaker(230,770,1.35,0.8,{max:0.45,broken:clamp(lt/0.25)})+P(t,'judge',{lean:-3})+`</g>`;
     svg+=stamp(lt-0.05,'اشتغالة!',395,140,'#ff4d4d',92); return svg; }
   // 3-4: 5–6 meals a day — he points at each plate as it pops in
   if(at(3)||at(4)){ const four=t>=S(4); ev('scene',four?4:3,t,four?'pop':'whoosh');
@@ -529,7 +529,7 @@ function scene(t){
     for(let k=0;k<6;k++){ const [cx,cy]=pos(k); const on=k<n;
       svg+= on ? plateIcon(cx,cy,0.62) : `<ellipse cx="${cx}" cy="${cy}" rx="60" ry="24" fill="none" stroke="#3a3f4b" stroke-width="4" stroke-dasharray="10 8"/>`;
       svg+=`<text x="${cx}" y="${cy+70}" text-anchor="middle" font-size="30" fill="${on?'#c6ff3d':'#5b616c'}">${k+1}</text>`; }
-    const tp=pos(n-1); svg+=P(t,'meh',{target:[tp[0],tp[1]+40],pointP:four?1:(L(3)-0.3)/0.3}); return svg; }
+    svg+=P(t,'meh',{target:[200,120],pointP:four?1:(L(3)-0.3)/0.4}); return svg; }
   // 5: wake up at night for a shake — drinking
   if(at(5)){ ev('scene',5,t,'whoosh'); const lt=L(5);
     svg+=`<text x="120" y="150" text-anchor="middle" font-size="120">🌙</text>`;
@@ -556,8 +556,7 @@ function scene(t){
     const a=0.42*ease(l/0.7)*(ten?(1-0.45*clamp(hrs/6)):1), b=ten?0.78+0.18*clamp(hrs/12):0.78*ease(l/0.9);
     svg+=meter(110,720,a,'#7dd3fc','25g'); svg+=meter(330,720,b,'#c6ff3d','100g',ten?0.6+0.4*Math.sin(t*6):0);
     if(ten){ svg+=clock(610,120,88,hrs); svg+=`<text x="610" y="262" text-anchor="middle" font-size="46" fill="#fff">${Math.round(hrs)} ساعة</text>`; }
-    const tgt = ten ? (L(10)<T[10].dur*0.55 ? [600,170] : [330,420]) : [330,420];
-    svg+=P(t,ten?'shock':'proud',{target:tgt}); return svg; }
+    svg+=P(t,ten?'shock':'proud',ten?{}:{target:[330,420],pointP:(l-0.2)/0.4}); return svg; }
   // 11: protein isn't wasted
   if(at(11)){ ev('scene',11,t,'whoosh'); const lt=L(11);
     svg+=`<text x="200" y="800" text-anchor="middle" font-size="190">🗑️</text>`;
@@ -565,11 +564,11 @@ function scene(t){
     ev('bounce',lt>0.5?1:0,t,'pop');
     svg+=shaker(bx,by,0.42,0.8,{rot:lt*200});
     if(lt>0.9){ ev('x11',1,t,'swish'); svg+=xMark(200,660,90,clamp((lt-0.9)/0.35)); }
-    svg+=P(t,'wink',{target:[230,680]}); return svg; }
+    svg+=P(t,'wink',{target:[230,680],pointP:(lt-0.3)/0.4}); return svg; }
   // 12: your body just takes its time
   if(at(12)){ ev('scene',12,t,'pop'); const lt=L(12);
     svg+=`<g transform="translate(220 330) rotate(${180*inout((lt%1.2)/0.6)})"><text x="0" y="60" text-anchor="middle" font-size="190">⏳</text></g>`;
-    svg+=P(t,'happy',{target:[250,330]}); return svg; }
+    svg+=P(t,'happy',{target:[250,330],pointP:(lt-0.2)/0.4}); return svg; }
   // 13: count daily total, not per plate
   if(at(13)){ ev('scene',13,t,'whoosh'); const lt=L(13), D=T[13].dur;
     const step=Math.min(3,Math.floor(lt/(D*0.55/3))+1); ev('m13',step,t,'pop');
@@ -580,7 +579,7 @@ function scene(t){
     svg+=`<text x="395" y="290" text-anchor="middle" font-size="44" fill="#fff">مجموعك في اليوم ✓</text>`;
     const pp=(lt-D*0.6);
     if(pp>0){ svg+=plateIcon(230,500,0.85*back(pp/0.3)); if(pp>0.35){ ev('x13',1,t,'swish'); svg+=xMark(230,500,80,clamp((pp-0.35)/0.3)); } }
-    svg+=P(t,'cool',{target: pp>0 ? [260,520] : [103+584*f, 230]}); return svg; }
+    svg+=P(t,'cool',pp>0?{target:[260,520],pointP:pp/0.4}:{}); return svg; }
   // 14: don't worry — open arms
   if(at(14)){ ev('scene',14,t,'pop'); svg+=P(t,'happy',{pose:'open'}); return svg; }
   // 15: even the whole chicken
@@ -594,14 +593,14 @@ function scene(t){
   // 16: "30 grams, come on"
   if(at(16)){ ev('scene',16,t,'whoosh'); const lt=L(16);
     svg+=strikeText(lt,'30g',395,180,190,0.35); if(lt>0.35) ev('x16',1,t,'swish');
-    svg+=P(t,'wink',{target:[300,200],side:-1}); return svg; }
+    svg+=P(t,'wink',{target:[300,200],side:-1,pointP:(lt-0.2)/0.4}); return svg; }
   // 17: CTA
   ev('scene',17,t,'whoosh'); const lt=L(17), D=T[17].dur;
   const bs=[['3 وجبات',170,170,1],['6 🫠',620,150,-1],['وجبتين 💪',190,330,1]];
   let last=-1; bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.45)/0.35; if(p>0){ ev('b'+k,1,t,'pop'); last=k; } svg+=bubble(b[1],b[2],b[0],p,b[3]); });
   svg+=`<text x="120" y="${760+12*Math.sin(t*8)}" text-anchor="middle" font-size="90">👇</text>`;
   if(lt>D*0.85){ ev('win',1,t,'ding'); svg+=confetti(lt-D*0.85); }
-  svg+=P(t,'happy', last>=0 && lt<D*0.8 ? {target:[bs[last][1],bs[last][2]+40]} : {pose:'open'}); return svg;
+  svg+=P(t,'happy', lt>D*0.8 ? {pose:'open'} : {}); return svg;
 }
 
 function caption(t){

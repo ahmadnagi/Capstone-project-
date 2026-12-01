@@ -479,7 +479,7 @@ function presenter(o){
     const pose=o.pose||'hang';
     if(pose==='open'){ const w=Math.sin(t*2.5+side)*4; H=[210+side*205, 170+w]; }
     if(pose==='hang'){ H=[210+side*122+10*Math.sin(ph+(side>0?0:Math.PI))*walk, 472]; }
-    if(pose==='drink' && side===1){ H=[300, 200]; hold=H; }
+    if(pose==='drink' && side===1){ const u=ease(o.lift??1); H=[lerp(210+side*122,372,u), lerp(472,300,u)]; hold=H; }
     if(tgt && side===pside){ const dx=tgt[0]-S[0], dy=tgt[1]-S[1], d=Math.hypot(dx,dy)||1, r=Math.min(226,d-40);
       const P=[S[0]+dx/d*r, S[1]+dy/d*r]; H=[lerp(H[0],P[0],pp), lerp(H[1],P[1],pp)]; fing=[dx/d,dy/d]; headTilt=clamp(dx/d*8,-8,8)*pp; }
     const E=armIK(S,H,120,118,side);
@@ -489,12 +489,12 @@ function presenter(o){
     if(fing && pp>0.5) g+=`<line x1="${H[0]}" y1="${H[1]}" x2="${H[0]+fing[0]*34}" y2="${H[1]+fing[1]*34}" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>`;
     g+=`<circle cx="${H[0]}" cy="${H[1]}" r="17" fill="${skin}"/>`;
   }
-  if(hold && o.holdSvg) g+=o.holdSvg(hold)+`<circle cx="${hold[0]}" cy="${hold[1]}" r="19" fill="#c99470"/>`;
   g+=photoHead(o.mood||'normal',0,t,210,92,headTilt+(o.headRot||0),290);
+  if(hold && o.holdSvg) g+=o.holdSvg(hold)+`<circle cx="${hold[0]}" cy="${hold[1]}" r="19" fill="#c99470"/>`;
   return g+`</g></g>`;
 }
 // where the presenter stands in each scene (null = scene without the presenter)
-const XS=[620,650,630, 395,395, 330, null, 665,665, 630,630, 600,600, 615, 395, 600, 395, 395];
+const XS=[620,700,630, 395,395, 330, null, 665,665, 630,630, 600,600, 615, 395, 600, 395, 395];
 function where(t){ let i=0; for(let k=0;k<T.length;k++) if(t>=S(k)) i=k;
   let p=i-1; while(p>=0 && XS[p]==null) p--; const cur=XS[i]??XS[p]??395, prev=p>=0?XS[p]:cur, lt=t-S(i);
   const u=(i===0)?1:clamp(lt/0.5); return {x:lerp(prev,cur,inout(u)), walk:(prev!==cur && u<1)?1:0}; }
@@ -512,14 +512,15 @@ function scene(t){
     svg+=P(t,'skeptic',{target:[310,588],pointP:(lt-0.8)/0.4}); return svg; }
   // 1: the rest goes to the toilet?
   if(at(1)){ ev('scene',1,t,'whoosh'); const lt=L(1);
-    svg+=shaker(230,770,1.35,0.45+0.35*ease(lt/0.6),{max:0.45,wob:10*Math.sin(t*14)});
+    const m=inout(lt/0.35), sx=lerp(230,150,m), ss=lerp(1.35,0.95,m);
+    svg+=shaker(sx,770,ss,0.45+0.35*ease(lt/0.6),{max:0.45,wob:10*Math.sin(t*14)});
     const p=back((lt-0.15)/0.4); ev('wc',lt>0.15?1:0,t,'pop');
-    svg+=`<g transform="translate(445 815) scale(${p})" opacity="${clamp((lt-0.15)*5)}"><text x="0" y="0" text-anchor="middle" font-size="140">🚽</text></g>`;
-    for(let k=0;k<4;k++){ const ph=((lt*1.4+k/4)%1); svg+=`<circle cx="${320+ph*120}" cy="${380+ph*ph*330}" r="11" fill="#c98a55" opacity="${clamp(lt*4)}"/>`; }
-    svg+=P(t,'skeptic',{target:[445,740],pointP:(lt-0.2)/0.3}); return svg; }
+    svg+=`<g transform="translate(410 835) scale(${p})" opacity="${clamp((lt-0.15)*5)}"><text x="0" y="0" text-anchor="middle" font-size="270">🚽</text></g>`;
+    for(let k=0;k<5;k++){ const ph=((lt*1.4+k/5)%1); svg+=`<circle cx="${sx+60+ph*200}" cy="${440+ph*ph*290}" r="12" fill="#c98a55" opacity="${clamp((lt-0.3)*4)}"/>`; }
+    svg+=P(t,'skeptic',{target:[400,600],pointP:(lt-0.3)/0.3}); return svg; }
   // 2: "اشتغالة!" — line breaks, stamp, hands on hips
   if(at(2)){ ev('scene',2,t,'thud'); const lt=L(2), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
-    svg+=`<g transform="translate(${sh} 0)">`+shaker(230,770,1.35,0.8,{max:0.45,broken:clamp(lt/0.25)})+P(t,'judge',{lean:-3})+`</g>`;
+    svg+=`<g transform="translate(${sh} 0)">`+shaker(lerp(150,230,inout(lt/0.2)),770,lerp(0.95,1.35,inout(lt/0.2)),0.8,{max:0.45,broken:clamp(lt/0.25)})+P(t,'judge',{lean:-3})+`</g>`;
     svg+=stamp(lt-0.05,'اشتغالة!',395,140,'#ff4d4d',92); return svg; }
   // 3-4: 5–6 meals a day — he points at each plate as it pops in
   if(at(3)||at(4)){ const four=t>=S(4); ev('scene',four?4:3,t,four?'pop':'whoosh');
@@ -535,7 +536,7 @@ function scene(t){
     svg+=`<text x="120" y="150" text-anchor="middle" font-size="120">🌙</text>`;
     svg+=`<g transform="translate(610 120)"><rect x="-130" y="-60" width="260" height="120" rx="20" fill="#0d0f13" stroke="#ff4d4d" stroke-width="5"/><text x="0" y="12" text-anchor="middle" dominant-baseline="middle" font-size="76" fill="#ff4d4d" opacity="${Math.sin(t*8)>-0.3?1:0.25}">3:00</text></g>`;
     ev('alarm',Math.floor(lt*4)%2,t,lt<1.2?'tick':null);
-    svg+=P(t,'sleepy',{pose:'drink',headRot:-6+3*Math.sin(t*2),holdSvg:h=>shaker(h[0]+10,h[1]+95,0.85,0.7,{rot:-35+8*Math.sin(t*3)})});
+    svg+=P(t,'sleepy',{pose:'drink',headRot:-6+3*Math.sin(t*2),lift:(lt-0.15)/0.7,holdSvg:h=>shaker(h[0]+8,h[1]+80,0.75,0.65,{rot:-6+3*Math.sin(t*2.2)})});
     for(let k=0;k<3;k++){ const ph=((lt*0.8+k/3)%1); svg+=`<text x="${420+ph*90}" y="${380-ph*170}" font-size="${40+30*ph}" fill="#7dd3fc" opacity="${1-ph}">z</text>`; }
     return svg; }
   // 6: 2023 study, after training

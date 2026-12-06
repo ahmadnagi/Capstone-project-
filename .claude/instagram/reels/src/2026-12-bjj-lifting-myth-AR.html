@@ -37,7 +37,7 @@
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
 const HL = [["جوجيتسو"],[],["الماتّ."],["الانفجارية","أسرع","وأقوى."],["4","أسابيع،"],["الجسدية","الانفجارية"],["أكتر","بكتير"],["التكنيك"],["قوة","أعلى","وقبضة","أقوى."],["الثبات،","الأيزومتريك،"],["البار،","ديد","هانج،"],["الفارمر","كاري،","البليت","بينش."],[],["11","دراسة","المرونة"],["مش","هيبطّأك"],["مرتين","تقيلة","وقصيرة،"],["مقاومة","ولا","لأ؟"]];
-const RED = [["بطيء","وتقيل","وناشف."],["كلام!"],[],[],[],[],[],[],[],[],[],[],["ناشف،"],[],[],[],[]];
+const RED = [["بطيء","وتقيل","وناشف."],["أي","كلام!"],[],[],[],[],[],[],[],[],[],[],["ناشف،"],[],[],[],[]];
 const T = TIMES.map((b,i)=>({s:b.text, start:b.start, dur:b.dur, h:HL[i]||[], r:RED[i]||[], n:b.text.split(/\s+/).length}));
 const TOTAL = window.TOTAL;
 const S = i => T[i].start, E = i => T[i].start + T[i].dur;
@@ -551,7 +551,7 @@ function scene(t){
   // 1: "كل ده كلام!"
   if(at(1)){ ev('scene',1,t,'thud'); const lt=L(1), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
     svg+=`<g transform="translate(${sh} 0)">`+P(t,'judge',{lean:-3})+`</g>`;
-    svg+=stamp(lt-0.03,'كل ده كلام!',395,200,'#ff4d4d',80,6.6); return svg; }
+    svg+=stamp(lt-0.03,'كل ده أي كلام!',395,200,'#ff4d4d',72,8.4); return svg; }
   // 2: what lifting does on the mat
   if(at(2)){ ev('scene',2,t,'whoosh'); const lt=L(2);
     svg+=`<g opacity="${clamp(lt/0.3)}" transform="translate(250 330) scale(${back(lt/0.4)})"><text x="0" y="-40" text-anchor="middle" font-size="120">🏋️</text><text x="0" y="40" text-anchor="middle" font-size="60" fill="#ffc83d">+</text><text x="0" y="150" text-anchor="middle" font-size="120">🥋</text></g>`;

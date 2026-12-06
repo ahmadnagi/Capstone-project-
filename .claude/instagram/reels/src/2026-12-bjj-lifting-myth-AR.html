@@ -583,7 +583,7 @@ function scene(t){
     if(eight){ const r=L(8), D=T[8].dur; ev('m8',r>D*0.3?1:0,t,'ding');
       svg+=`<text x="200" y="${640}" text-anchor="middle" font-size="${120*back((r-D*0.3)/0.4)}" opacity="${clamp((r-D*0.3)/0.1)}">🥇</text>`;
       svg+=tag(200,770,'قوة + قبضة ✊','#ffc83d',(r-D*0.6)/0.3); if(r>D*0.6) ev('t8',1,t,'pop');
-      svg+=src('Sports Med Open 2016 · review',r); }
+      svg+=src('Sports Med Open 2017 · review',r); }
     svg+=P(t,eight?'proud':'calm2',{target:eight?[200,620]:[200,450],pointP:eight?(L(8)-0.4)/0.3:(l-0.8)/0.3}); return svg; }
   // 9: benefit 3 — grip is built with isometrics
   if(at(9)){ ev('scene',9,t,'ding'); const lt=L(9), D=T[9].dur;

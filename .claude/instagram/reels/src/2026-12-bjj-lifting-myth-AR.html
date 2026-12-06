@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="700.css">
 <link rel="stylesheet" href="900.css">
 <style>
-  :root { --bg:#0d0f13; --ink:#ffffff; --dim:#8a8f98; --lime:#c6ff3d; --red:#ff4d4d; }
+  :root { --bg:#0d0f13; --ink:#ffffff; --dim:#8a8f98; --lime:#ffc83d; --red:#ff4d4d; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); font-family:'Cairo', sans-serif; color:var(--ink); }
   #bg { position:absolute; inset:0; }
@@ -33,7 +33,7 @@
 <svg id="stage" viewBox="0 0 790 860" width="790" height="860"></svg>
 <div id="caption"></div>
 <div id="brand">COACH NAGI</div>
-<svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#c6ff3d" lengthAdjust="spacing">PROGRAMMING</text></svg>
+<svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#ffc83d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
 const HL = [["جوجيتسو"],[],["الماتّ."],["الانفجارية","أسرع","وأقوى."],["4","أسابيع،"],["الجسدية","الانفجارية"],["أكتر","بكتير"],["التكنيك"],["قوة","أعلى","وقبضة","أقوى."],["الثبات،","الأيزومتريك،"],["البار،","ديد","هانج،"],["الفارمر","كاري،","البليت","بينش."],[],["11","دراسة","المرونة"],["مش","هيبطّأك"],["مرتين","تقيلة","وقصيرة،"],["مقاومة","ولا","لأ؟"]];
@@ -172,7 +172,7 @@ function glasses(style, Ww, Hh, y, ct){
     // one-piece wraparound sport visor with an iridescent lens
     const w = Ww*0.5, lh = Hh*0.14;
     const visor = `M${-w} ${y+4} Q0 ${y-14} ${w} ${y+4} Q${w+6} ${y+lh*0.6} ${w*0.72} ${y+lh} Q${w*0.3} ${y+lh*1.08} ${w*0.08} ${y+lh*0.7} Q0 ${y+lh*0.58} ${-w*0.08} ${y+lh*0.7} Q${-w*0.3} ${y+lh*1.08} ${-w*0.72} ${y+lh} Q${-w-6} ${y+lh*0.6} ${-w} ${y+4} Z`;
-    s += `<defs><linearGradient id="lensG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset=".45" stop-color="#7c4dff"/><stop offset=".75" stop-color="#ff3d9a"/><stop offset="1" stop-color="#c6ff3d"/></linearGradient>
+    s += `<defs><linearGradient id="lensG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset=".45" stop-color="#7c4dff"/><stop offset=".75" stop-color="#ff3d9a"/><stop offset="1" stop-color="#ffc83d"/></linearGradient>
       <clipPath id="lensClip"><path d="${visor}"/></clipPath></defs>`;
     s += `<path d="${visor}" fill="url(#lensG)" stroke="#0b0b0b" stroke-width="6" stroke-linejoin="round"/>`;
     s += `<path d="M${-w+6} ${y+2} Q0 ${y-16} ${w-6} ${y+2}" fill="none" stroke="#0b0b0b" stroke-width="10" stroke-linecap="round"/>`;
@@ -218,7 +218,7 @@ function sneaker(cx){
   return `<path d="M${cx-38} 614 Q${cx-40} 594 ${cx-26} 586 Q${cx} 574 ${cx+26} 586 Q${cx+40} 594 ${cx+38} 614 Z" fill="#f5f5f5" stroke="#d7dade" stroke-width="2"/>
     <path d="M${cx-14} 586 L${cx+14} 586 M${cx-12} 592 L${cx+12} 592 M${cx-10} 598 L${cx+10} 598" stroke="#9aa0a8" stroke-width="3" stroke-linecap="round"/>
     <rect x="${cx-42}" y="608" width="84" height="16" rx="8" fill="#ffffff" stroke="#d7dade" stroke-width="2"/>
-    <rect x="${cx-42}" y="613" width="84" height="5" fill="#c6ff3d"/>`;
+    <rect x="${cx-42}" y="613" width="84" height="5" fill="#ffc83d"/>`;
 }
 const BGS = {
   midnight: {base:'#0d0f13', glow:'rgba(198,255,61,.10)'},
@@ -229,7 +229,7 @@ const BGS = {
 };
 function curler(o){
   const t=o.t||0, st=clamp(o.strain||0);
-  const skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#c6ff3d', shorts='#262a33';
+  const skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#ffc83d', shorts='#262a33';
   const phi = clamp(o.h)*2.45;
   const sx=Math.sin(t*61)*3*st, sy=Math.cos(t*47)*2*st;
   const br = Math.max(12, (o.plateR??60)*0.55), col=o.plateColor||'#e8483f';
@@ -240,10 +240,10 @@ function curler(o){
   g+=`<line x1="242" y1="420" x2="250" y2="598" stroke="${skin}" stroke-width="42" stroke-linecap="round"/>`;
   g+=sneaker(158)+sneaker(262);
   g+=`<path d="M142 372 L278 372 L286 488 L218 488 L210 436 L202 488 L134 488 Z" fill="${shorts}" stroke="${shorts}" stroke-width="8" stroke-linejoin="round"/>`;
-  g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#c6ff3d" letter-spacing="1">HUSL</text>`;
+  g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#ffc83d" letter-spacing="1">HUSL</text>`;
   // torso + neck
   g+=`<path d="M116 232 L304 232 L284 392 L136 392 Z" fill="${shirt}" stroke="${shirt}" stroke-width="22" stroke-linejoin="round"/>`;
-  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#ffffff" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c6ff3d" letter-spacing="1.6">PROGRAMMING</text>`;
+  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#c9971c" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#a87a12" letter-spacing="1.6">PROGRAMMING</text>`;
   // head (real face) sits on the neck
   g+=photoHead(o.mood||'normal', st, t, 210, 92, 0, 290);
   // arms
@@ -273,7 +273,7 @@ function benchLifter(o){
   const sx=Math.sin(t*61)*4*st, sy=Math.cos(t*47)*3*st;
   const H=[158+sx, 192-146*o.h+sy];
   const El=ik(SH,H,98,96);
-  const skin='#b9805a', skinD='#a06b48', shirt=o.shirt||'#c6ff3d', shorts='#262a33';
+  const skin='#b9805a', skinD='#a06b48', shirt=o.shirt||'#ffc83d', shorts='#262a33';
   let g=`<g transform="translate(${o.x} ${o.y}) scale(${o.s})" opacity="${o.alpha??1}">`;
   // shadow + bench
   g+=`<ellipse cx="220" cy="374" rx="230" ry="12" fill="rgba(0,0,0,.45)"/>`;
@@ -333,7 +333,7 @@ function dots(x,y,n,green,red,t){
   for(let k=0;k<n;k++){
     const isR = red!=null && k>=red, isG=k<green;
     const pulse = isR ? 1+0.15*Math.sin(t*10) : 1;
-    s+=`<circle cx="${x+k*gap}" cy="${y}" r="${22*pulse}" fill="${isR?'#ff4d4d':isG?'#c6ff3d':'none'}" stroke="${isR?'#ff4d4d':isG?'#c6ff3d':'#3a3f4b'}" stroke-width="5" ${isR?'style="filter:drop-shadow(0 0 14px #ff4d4d)"':''}/>`;
+    s+=`<circle cx="${x+k*gap}" cy="${y}" r="${22*pulse}" fill="${isR?'#ff4d4d':isG?'#ffc83d':'none'}" stroke="${isR?'#ff4d4d':isG?'#ffc83d':'#3a3f4b'}" stroke-width="5" ${isR?'style="filter:drop-shadow(0 0 14px #ff4d4d)"':''}/>`;
   }
   return s;
 }
@@ -352,7 +352,7 @@ function stamp(lt, text, x, y, col='#ff4d4d', size=130, wf=4.2){
 }
 function chip(x,y,txt,on,bump=0){
   const sc=1+0.2*bump;
-  return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-70" y="-70" width="140" height="140" rx="30" fill="${on?'#c6ff3d':'#1a1d24'}"/>
+  return `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-70" y="-70" width="140" height="140" rx="30" fill="${on?'#ffc83d':'#1a1d24'}"/>
   <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="84" fill="${on?'#0d0f13':'#8a8f98'}">${txt}</text></g>`;
 }
 function confetti(lt){
@@ -360,7 +360,7 @@ function confetti(lt){
   for(let k=0;k<46;k++){
     const a=(k*137.5)%360*Math.PI/180, v=260+((k*53)%140), tt=Math.min(lt,1.6);
     const x=395+Math.cos(a)*v*tt, y=330+Math.sin(a)*v*tt+260*tt*tt;
-    const col=['#c6ff3d','#ffffff','#ff4d4d','#7fd3ff'][k%4];
+    const col=['#ffc83d','#ffffff','#ff4d4d','#7fd3ff'][k%4];
     s+=`<rect x="${x}" y="${y}" width="14" height="22" rx="3" fill="${col}" opacity="${clamp(1.7-lt)}" transform="rotate(${k*40+lt*400} ${x} ${y})"/>`;
   }
   return s;
@@ -401,7 +401,7 @@ function shaker(x,y,s,lvl,o={}){
       <rect x="-60" y="${ly+12}" width="14" height="${Math.max(0,-ly-30)}" rx="7" fill="rgba(255,255,255,.18)"/></g>`;
   for(let k=1;k<10;k++) g+=`<line x1="${k%3?50:36}" y1="${-k*30}" x2="64" y2="${-k*30}" stroke="rgba(255,255,255,.5)" stroke-width="3"/>`;
   g+=`<path d="${body}" fill="none" stroke="#c9ced6" stroke-width="7" stroke-linejoin="round"/>`;
-  g+=`<rect x="-90" y="${top-44}" width="180" height="48" rx="12" fill="#2b2f36"/><rect x="-34" y="${top-80}" width="68" height="40" rx="10" fill="#c6ff3d"/>`;
+  g+=`<rect x="-90" y="${top-44}" width="180" height="48" rx="12" fill="#2b2f36"/><rect x="-34" y="${top-80}" width="68" height="40" rx="10" fill="#ffc83d"/>`;
   g+=`<text x="-8" y="-40" text-anchor="middle" font-size="30" fill="#fff" letter-spacing="3" opacity=".9">PROTEIN</text>`;
   if(o.label) g+=`<text x="0" y="${top-108}" text-anchor="middle" font-size="62" fill="${o.labelCol||'#fff'}">${o.label}</text>`;
   if(o.max!=null){ const my=-H*o.max, br=o.broken||0;
@@ -423,7 +423,7 @@ function chicken(x,y,s,rot=0){
     <circle cx="-60" cy="4" r="10" fill="#4caf50"/><circle cx="70" cy="6" r="9" fill="#e53935"/><circle cx="40" cy="12" r="8" fill="#4caf50"/>
   </g>`;
 }
-function clock(x,y,r,hours,col='#c6ff3d'){
+function clock(x,y,r,hours,col='#ffc83d'){
   const a=(hours/12)*2*Math.PI-Math.PI/2, ma=(hours%1)*2*Math.PI-Math.PI/2;
   let g=`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#0d0f13" stroke="${col}" stroke-width="10"/>`;
   for(let k=0;k<12;k++){const b=k/12*2*Math.PI; g+=`<line x1="${Math.cos(b)*r*0.78}" y1="${Math.sin(b)*r*0.78}" x2="${Math.cos(b)*r*0.9}" y2="${Math.sin(b)*r*0.9}" stroke="#5b616c" stroke-width="5"/>`;}
@@ -458,7 +458,7 @@ const PS=0.8, PFEET=850;
 function toLocal(x,pt){ return [(pt[0]-(x-210*PS))/PS, (pt[1]-(PFEET-620*PS))/PS]; }
 function toStage(x,pt){ return [x-210*PS+pt[0]*PS, PFEET-620*PS+pt[1]*PS]; }
 function presenter(o){
-  const t=o.t, skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#1f2a44', shorts='#262a33', walk=o.walk||0, gi=o.gi||0, GI='#f6f5ef', GID='#cfcdc3', BELT=o.belt||window.BELT||'#2a5bd7';
+  const t=o.t, skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#1f2a44', shorts='#262a33', walk=o.walk||0, gi=o.gi||0, GI='#1b1d22', GID='#30333b', BELT=o.belt||window.BELT||'#7c3aed';
   const ph=t*11, bob=-7*Math.abs(Math.sin(ph))*walk, breathe=1+0.012*Math.sin(t*2.4), sway=(1-walk)*1.6*Math.sin(t*1.5) + (o.lean||0);
   let g=`<g transform="translate(${o.x-210*PS} ${PFEET-620*PS+(o.dy||0)}) scale(${PS})"><ellipse cx="210" cy="622" rx="150" ry="13" fill="rgba(0,0,0,.4)"/>`;
   g+=`<g transform="rotate(${sway} 210 620) translate(0 ${bob})">`;
@@ -472,17 +472,17 @@ function presenter(o){
     g+=`<path d="M140 380 L280 380 L290 470 L222 470 L210 430 L198 470 L130 470 Z" fill="${GI}" stroke="${GI}" stroke-width="8" stroke-linejoin="round"/>`;
     g+=`<g transform="translate(210 312) scale(${breathe}) translate(-210 -312)"><path d="M116 232 L304 232 L292 430 L128 430 Z" fill="${GI}" stroke="${GI}" stroke-width="22" stroke-linejoin="round"/>`;
     g+=`<path d="M128 430 L292 430" stroke="${GID}" stroke-width="3"/><path d="M175 226 L245 226 L212 300 Z" fill="${skin}"/>`;
-    g+=`<path d="M170 224 L224 344 L226 404" fill="none" stroke="${GID}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g+=`<path d="M250 224 L196 352 L196 404" fill="none" stroke="#ecebe4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 224 L196 352 L196 404" fill="none" stroke="${GID}" stroke-width="2" opacity=".6"/>`;
-    g+=`<rect x="248" y="326" width="40" height="22" rx="4" fill="#0d0f13"/><text x="268" y="342" text-anchor="middle" font-size="12" font-weight="900" fill="#c6ff3d">HUSL</text>`;
+    g+=`<path d="M170 224 L224 344 L226 404" fill="none" stroke="#c9971c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g+=`<path d="M250 224 L196 352 L196 404" fill="none" stroke="#ffc83d" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 224 L196 352 L196 404" fill="none" stroke="${GID}" stroke-width="2" opacity=".6"/>`;
+    g+=`<rect x="246" y="326" width="44" height="22" rx="4" fill="#ffc83d"/><text x="268" y="342" text-anchor="middle" font-size="12" font-weight="900" fill="#0d0f13">HUSL</text>`;
     g+=`<rect x="122" y="384" width="176" height="24" rx="6" fill="${BELT}"/><rect x="146" y="384" width="26" height="24" fill="#0d0f13" opacity="${BELT==='#111214'?0:0.85}"/>`;
     const tw=3*Math.sin(t*2.2);
     g+=`<path d="M206 404 L190 ${452+tw} L204 ${454+tw} L214 408 Z M216 404 L236 ${448-tw} L248 ${442-tw} L224 402 Z" fill="${BELT}"/><rect x="198" y="380" width="26" height="32" rx="7" fill="${BELT}" stroke="rgba(0,0,0,.35)" stroke-width="3"/></g>`;
   } else {
   g+=`<path d="M142 372 L278 372 L286 488 L218 488 L210 436 L202 488 L134 488 Z" fill="${shorts}" stroke="${shorts}" stroke-width="8" stroke-linejoin="round"/>`;
-  g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#c6ff3d" letter-spacing="1">HUSL</text>`;
+  g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#ffc83d" letter-spacing="1">HUSL</text>`;
   g+=`<g transform="translate(210 312) scale(${breathe}) translate(-210 -312)"><path d="M116 232 L304 232 L284 392 L136 392 Z" fill="${shirt}" stroke="${shirt}" stroke-width="22" stroke-linejoin="round"/>`;
-  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#ffffff" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c6ff3d" letter-spacing="1.6">PROGRAMMING</text></g>`; }
+  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#c9971c" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#a87a12" letter-spacing="1.6">PROGRAMMING</text></g>`; }
   // arms
   const tgt=o.target?toLocal(o.x,o.target):null, pside=o.side||(tgt?(tgt[0]<210?-1:1):1), pp=ease(o.pointP??1);
   let headTilt=0, hold=null;
@@ -505,7 +505,7 @@ function presenter(o){
     g+=`<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${skinD}" stroke-width="36" stroke-linecap="round"/>`;
     g+=`<circle cx="${S[0]}" cy="${S[1]}" r="25" fill="${shirt}"/>`;
     g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${skin}" stroke-width="30" stroke-linecap="round"/>`; }
-    if(o.carry) g+=`<path d="M${H[0]-15} ${H[1]+4} Q${H[0]} ${H[1]-22} ${H[0]+15} ${H[1]+4}" stroke="#9aa0a8" stroke-width="9" fill="none"/><circle cx="${H[0]}" cy="${H[1]+34}" r="32" fill="#5b616c" stroke="#c6ff3d" stroke-width="4"/><text x="${H[0]}" y="${H[1]+42}" text-anchor="middle" font-size="20" font-weight="900" fill="#c6ff3d">32</text>`;
+    if(o.carry) g+=`<path d="M${H[0]-15} ${H[1]+4} Q${H[0]} ${H[1]-22} ${H[0]+15} ${H[1]+4}" stroke="#9aa0a8" stroke-width="9" fill="none"/><circle cx="${H[0]}" cy="${H[1]+34}" r="32" fill="#5b616c" stroke="#ffc83d" stroke-width="4"/><text x="${H[0]}" y="${H[1]+42}" text-anchor="middle" font-size="20" font-weight="900" fill="#ffc83d">32</text>`;
     if(fing && pp>0.5) g+=`<line x1="${H[0]}" y1="${H[1]}" x2="${H[0]+fing[0]*34}" y2="${H[1]+fing[1]*34}" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>`;
     g+=`<circle cx="${H[0]}" cy="${H[1]}" r="17" fill="${skin}"/>`;
   }
@@ -525,9 +525,9 @@ function benefit(t){ // 4-step benefit counter, top right
   let n=0; for(const [k,i] of [[1,3],[2,7],[3,9],[4,12]]) if(t>=S(i)) n=k;
   if(t<S(2)||t>=S(14)) return '';
   const lt=t-S(2);
-  return `<g opacity="${clamp(lt/0.3)}"><text x="760" y="48" text-anchor="end" font-size="30" fill="#8a8f98">فوايد الحديد</text>`+pills(610,96,4,n,'#c6ff3d')+`</g>`;
+  return `<g opacity="${clamp(lt/0.3)}"><text x="760" y="48" text-anchor="end" font-size="30" fill="#8a8f98">فوايد الحديد</text>`+pills(610,96,4,n,'#ffc83d')+`</g>`;
 }
-function bigNum(n,x,y,lt){ const p=back(lt/0.35); return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.1)}"><circle r="74" fill="#c6ff3d"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="96" fill="#0d0f13">${n}</text></g>`; }
+function bigNum(n,x,y,lt){ const p=back(lt/0.35); return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.1)}"><circle r="74" fill="#ffc83d"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="96" fill="#0d0f13">${n}</text></g>`; }
 function tag(x,y,txt,col,p){ const q=back(p), w=Math.max(300,[...txt].length*33+40); return `<g transform="translate(${x} ${y}) scale(${q})" opacity="${clamp(p*4)}"><rect x="${-w/2}" y="-52" width="${w}" height="104" rx="26" fill="#1a1d24" stroke="${col}" stroke-width="6"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="${col}">${txt}</text></g>`; }
 function scene(t){
   let svg=benefit(t); const L=k=>t-S(k);
@@ -542,25 +542,25 @@ function scene(t){
     svg+=stamp(lt-0.03,'كل ده كلام!',395,200,'#ff4d4d',80,6.6); return svg; }
   // 2: what lifting does on the mat
   if(at(2)){ ev('scene',2,t,'whoosh'); const lt=L(2);
-    svg+=`<g opacity="${clamp(lt/0.3)}" transform="translate(250 330) scale(${back(lt/0.4)})"><text x="0" y="-40" text-anchor="middle" font-size="120">🏋️</text><text x="0" y="40" text-anchor="middle" font-size="60" fill="#c6ff3d">+</text><text x="0" y="150" text-anchor="middle" font-size="120">🥋</text></g>`;
+    svg+=`<g opacity="${clamp(lt/0.3)}" transform="translate(250 330) scale(${back(lt/0.4)})"><text x="0" y="-40" text-anchor="middle" font-size="120">🏋️</text><text x="0" y="40" text-anchor="middle" font-size="60" fill="#ffc83d">+</text><text x="0" y="150" text-anchor="middle" font-size="120">🥋</text></g>`;
     svg+=P(t,'calm2',{target:[300,330],pointP:(lt-0.4)/0.4}); return svg; }
   // 3: benefit 1 — explosive, faster, stronger
   if(at(3)){ ev('scene',3,t,'ding'); const lt=L(3), D=T[3].dur;
     svg+=bigNum(1,200,250,lt);
     for(let k=0;k<3;k++){ const ph=(lt*1.6+k/3)%1; svg+=`<text x="${200+Math.cos(k*2.1)*(90+ph*120)}" y="${250+Math.sin(k*2.1)*(90+ph*120)}" text-anchor="middle" font-size="${60+40*(1-ph)}" opacity="${clamp(lt/0.4)*(1-ph)}">⚡</text>`; }
-    svg+=tag(200,500,'أسرع ⚡','#c6ff3d',(lt-D*0.55)/0.3)+tag(200,640,'أقوى 💪','#c6ff3d',(lt-D*0.75)/0.3);
+    svg+=tag(200,500,'أسرع ⚡','#ffc83d',(lt-D*0.55)/0.3)+tag(200,640,'أقوى 💪','#ffc83d',(lt-D*0.75)/0.3);
     if(lt>D*0.55) ev('t3a',1,t,'pop'); if(lt>D*0.75) ev('t3b',1,t,'pop');
     svg+=P(t,'proud',{target:[200,250],pointP:(lt-0.3)/0.4}); return svg; }
   // 4: the study — heavy lifting for 4 weeks
   if(at(4)){ ev('scene',4,t,'whoosh'); const lt=L(4);
     const r=reps(lt,{n:5,ecc:.35,con:.4,start:.3}); ev('c4',r.done,t,'tick');
-    svg+=lifter({...MAIN,h:r.h,t,mood:'strain',plateR:66,plateColor:'#c6ff3d'});
-    svg+=pill(395,170,'🧪 4 أسابيع حديد','#0d0f13','#c6ff3d',(lt-0.2)/0.35,400);
+    svg+=lifter({...MAIN,h:r.h,t,mood:'strain',plateR:66,plateColor:'#ffc83d'});
+    svg+=pill(395,170,'🧪 4 أسابيع حديد','#0d0f13','#ffc83d',(lt-0.2)/0.35,400);
     svg+=src('J Strength Cond Res 2018',lt); return svg; }
   // 5-6: strength + power went up vs BJJ only flat
   if(at(5)||at(6)){ const six=t>=S(6); ev('scene',six?6:5,t,six?'pop':'whoosh'); const l=L(5);
     const a=0.88*ease((l-0.2)/1.6), b=0.3*ease((l-0.2)/0.8);
-    svg+=meter(150,690,a,'#c6ff3d','حديد + BJJ',a>0.8?1:0)+meter(370,690,six?b:0,'#8a8f98','BJJ بس');
+    svg+=meter(150,690,a,'#ffc83d','حديد + BJJ',a>0.8?1:0)+meter(370,690,six?b:0,'#8a8f98','BJJ بس');
     if(six){ const r=L(6); svg+=`<text x="370" y="${200+6*Math.sin(t*6)}" text-anchor="middle" font-size="90" opacity="${clamp((r-0.6)/0.3)}">🤷</text>`; if(r>0.6) ev('shrug',1,t,'pop'); }
     svg+=src('J Strength Cond Res 2018');
     svg+=P(t,six?'awkward':'shock',{target:six?[370,520]:[150,300],pointP:six?(L(6)-0.2)/0.3:(l-0.6)/0.3}); return svg; }
@@ -570,14 +570,14 @@ function scene(t){
     svg+=tag(200,450,'التكنيك ✓','#7dd3fc',(l-0.6)/0.3);
     if(eight){ const r=L(8), D=T[8].dur; ev('m8',r>D*0.3?1:0,t,'ding');
       svg+=`<text x="200" y="${640}" text-anchor="middle" font-size="${120*back((r-D*0.3)/0.4)}" opacity="${clamp((r-D*0.3)/0.1)}">🥇</text>`;
-      svg+=tag(200,770,'قوة + قبضة ✊','#c6ff3d',(r-D*0.6)/0.3); if(r>D*0.6) ev('t8',1,t,'pop');
+      svg+=tag(200,770,'قوة + قبضة ✊','#ffc83d',(r-D*0.6)/0.3); if(r>D*0.6) ev('t8',1,t,'pop');
       svg+=src('Sports Med Open 2016 · review',r); }
     svg+=P(t,eight?'proud':'calm2',{target:eight?[200,620]:[200,450],pointP:eight?(L(8)-0.4)/0.3:(l-0.8)/0.3}); return svg; }
   // 9: benefit 3 — grip is built with isometrics
   if(at(9)){ ev('scene',9,t,'ding'); const lt=L(9), D=T[9].dur;
     svg+=bigNum(3,200,250,lt);
     svg+=`<text x="200" y="${560+4*Math.sin(t*30)*clamp((lt-0.8)/0.3)}" text-anchor="middle" font-size="${150*back((lt-0.7)/0.4)}" opacity="${clamp((lt-0.7)/0.1)}">✊</text>`;
-    svg+=tag(230,730,'ثبات = أيزومتريك','#c6ff3d',(lt-D*0.55)/0.3); if(lt>D*0.55) ev('t9',1,t,'pop');
+    svg+=tag(230,730,'ثبات = أيزومتريك','#ffc83d',(lt-D*0.55)/0.3); if(lt>D*0.55) ev('t9',1,t,'pop');
     svg+=P(t,'fighter',{target:[200,540],pointP:(lt-1)/0.3}); return svg; }
   // 10: dead hang on a bar, hold timer
   if(at(10)){ ev('scene',10,t,'whoosh'); const lt=L(10), up=ease(lt/0.35);
@@ -589,7 +589,7 @@ function scene(t){
   // 11: farmer carry walk + plate pinch chip
   if(at(11)){ ev('scene',11,t,'whoosh'); const lt=L(11), D=T[11].dur;
     const x=lerp(180,610,clamp(lt/(D*0.75)));
-    svg+=tag(230,240,'فارمر كاري 🚶','#c6ff3d',(lt-0.3)/0.3);
+    svg+=tag(230,240,'فارمر كاري 🚶','#ffc83d',(lt-0.3)/0.3);
     if(lt>D*0.72){ ev('pp',1,t,'pop'); svg+=tag(230,380,'بليت بينش 🤏','#7dd3fc',(lt-D*0.72)/0.3); }
     svg+=presenter({x,t,mood:'fighter',walk:lt<D*0.75?1:0,carry:1}); return svg; }
   // 12-13: benefit 4 — "stiff"? 11 studies: lifting = stretching for flexibility
@@ -597,7 +597,7 @@ function scene(t){
     svg+=bigNum(4,200,250,l);
     if(!th) svg+=tag(200,460,'ناشف؟ 🤖','#ff4d4d',(l-0.6)/0.3);
     if(th){ const r=L(13), D=T[13].dur, n=Math.round(11*ease(r/0.8)); ev('n13',n,t,'tick');
-      svg+=`<text x="200" y="${500}" text-anchor="middle" font-size="120" fill="#c6ff3d">${n}</text><text x="200" y="560" text-anchor="middle" font-size="40" fill="#c9ced6">دراسة</text>`;
+      svg+=`<text x="200" y="${500}" text-anchor="middle" font-size="120" fill="#ffc83d">${n}</text><text x="200" y="560" text-anchor="middle" font-size="40" fill="#c9ced6">دراسة</text>`;
       const p=(r-D*0.45)/0.35; if(p>0) ev('eq',1,t,'ding');
       svg+=`<g transform="translate(200 700) scale(${back(p)})" opacity="${clamp(p*4)}"><text x="-95" y="30" text-anchor="middle" font-size="96">🧘</text><text x="0" y="22" text-anchor="middle" font-size="80" fill="#fff">=</text><text x="95" y="30" text-anchor="middle" font-size="96">🏋️</text></g>`;
       svg+=src('Healthcare 2021 · meta-analysis',r); }
@@ -605,24 +605,24 @@ function scene(t){
   // 14: the gi transformation — "the iron won't slow you down on the mat"
   if(at(14)){ ev('scene',14,t,'whoosh'); const lt=L(14);
     if(lt>0.18) ev('gi',1,t,'ding');
-    svg+=`<rect x="0" y="790" width="790" height="70" fill="#1e3a8a" opacity="${0.45*clamp(lt/0.4)}"/>`;
+    svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity="${0.45*clamp(lt/0.4)}"/>`;
     svg+=P(t,'fighter',{});
     svg+=`<rect x="0" y="0" width="790" height="860" fill="#fff" opacity="${clamp(1-Math.abs(lt-0.18)/0.18)*0.9}"/>`;
     for(let k=0;k<6;k++){ const a=k/6*6.28+lt, r=180+lt*60; svg+=`<text x="${395+Math.cos(a)*r}" y="${520+Math.sin(a)*r*0.8}" text-anchor="middle" font-size="44" opacity="${clamp((lt-0.2)*3)*clamp(1.6-lt)}">✨</text>`; }
-    svg+=pill(395,150,'على الماتّ 🥋','#0d0f13','#c6ff3d',(lt-0.5)/0.35,380); return svg; }
+    svg+=pill(395,150,'على الماتّ 🥋','#0d0f13','#ffc83d',(lt-0.5)/0.35,380); return svg; }
   // 15: twice a week, heavy and short
   if(at(15)){ ev('scene',15,t,'whoosh'); const lt=L(15), D=T[15].dur;
-    svg+=`<rect x="0" y="790" width="790" height="70" fill="#1e3a8a" opacity=".45"/>`;
+    svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity=".45"/>`;
     const days=['س','ح','ن','ث','ر','خ','ج'], on=[1,4];
     days.forEach((d,k)=>{ const x=710-k*105, y=200, isOn=on.includes(k), p=(lt-0.3-k*0.06)/0.3, lit=isOn&&lt>0.9+on.indexOf(k)*0.35;
       if(lit) ev('d'+k,1,t,'pop');
-      svg+=`<g transform="translate(${x} ${y}) scale(${back(p)*(lit?1.08:1)})" opacity="${clamp(p*4)}"><rect x="-44" y="-50" width="88" height="100" rx="18" fill="${lit?'#c6ff3d':'#1a1d24'}" stroke="#3a3f4b" stroke-width="3"/><text x="0" y="${lit?-8:8}" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="${lit?'#0d0f13':'#8a8f98'}">${d}</text>${lit?'<text x="0" y="30" text-anchor="middle" font-size="30">🏋️</text>':''}</g>`; });
-    svg+=tag(220,400,'تقيل 💪','#c6ff3d',(lt-D*0.4)/0.3)+tag(220,530,'قصير ⏱️','#c6ff3d',(lt-D*0.55)/0.3);
+      svg+=`<g transform="translate(${x} ${y}) scale(${back(p)*(lit?1.08:1)})" opacity="${clamp(p*4)}"><rect x="-44" y="-50" width="88" height="100" rx="18" fill="${lit?'#ffc83d':'#1a1d24'}" stroke="#3a3f4b" stroke-width="3"/><text x="0" y="${lit?-8:8}" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="${lit?'#0d0f13':'#8a8f98'}">${d}</text>${lit?'<text x="0" y="30" text-anchor="middle" font-size="30">🏋️</text>':''}</g>`; });
+    svg+=tag(220,400,'تقيل 💪','#ffc83d',(lt-D*0.4)/0.3)+tag(220,530,'قصير ⏱️','#ffc83d',(lt-D*0.55)/0.3);
     if(lt>D*0.4) ev('t15a',1,t,'pop'); if(lt>D*0.55) ev('t15b',1,t,'pop');
     svg+=P(t,'calm2',{target:[220,200],pointP:(lt-0.6)/0.4}); return svg; }
   // 16: CTA
   ev('scene',16,t,'whoosh'); const lt=L(16), D=T[16].dur;
-  svg+=`<rect x="0" y="790" width="790" height="70" fill="#1e3a8a" opacity=".45"/>`;
+  svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity=".45"/>`;
   const bs=[['أيوه 💪',170,170,1],['لأ 😅',620,150,-1],['هبدأ 🔥',190,330,1]];
   bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.45)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=bubble(b[1],b[2],b[0],p,b[3]); });
   svg+=`<text x="120" y="${760+12*Math.sin(t*8)}" text-anchor="middle" font-size="90">👇</text>`;
@@ -657,9 +657,9 @@ window.render=function(t){
 };
 
 if(window.PREVIEW_GI){ const _r=window.render; window.render=function(t){ _r(t);
-  const mat=`<rect x="0" y="830" width="790" height="60" fill="#1e3a8a" opacity=".55"/>`;
+  const mat=`<rect x="0" y="830" width="790" height="60" fill="#ffc83d" fill-opacity=".35" opacity=".55"/>`;
   document.getElementById('stage').innerHTML = DEFS + mat + presenter({x:215,t,mood:'stiff',walk:0}) + presenter({x:575,t,mood:'fighter',gi:1})
-   + `<text x="215" y="80" text-anchor="middle" font-size="40" fill="#8a8f98">قبل</text><text x="575" y="80" text-anchor="middle" font-size="40" fill="#c6ff3d">على الماتّ 🥋</text>`;
+   + `<text x="215" y="80" text-anchor="middle" font-size="40" fill="#8a8f98">قبل</text><text x="575" y="80" text-anchor="middle" font-size="40" fill="#ffc83d">على الماتّ 🥋</text>`;
   document.getElementById('caption').innerHTML=''; document.getElementById('night').style.opacity=0; document.getElementById('redvig').style.opacity=0; }; }
 </script>
 </body>

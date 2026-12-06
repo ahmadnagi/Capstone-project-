@@ -18,7 +18,7 @@
   #progress { position:absolute; left:60px; top:240px; width:790px; height:8px; border-radius:4px; background:#232733; overflow:hidden; }
   #pbar { position:absolute; left:0; top:0; height:100%; background:var(--lime); }
   #brand { display:none; }
-  #logo { position:absolute; left:0; top:1384px; }
+  #logo { position:absolute; left:324px; top:1520px; transform-origin:0 0; transform:scale(.4); }
   #logo .mark { font-weight:900; font-size:40px; letter-spacing:5px; color:#fff; }
   #logo .mark b { color:var(--lime); font-weight:900; }
   #logo .sub { font-weight:700; font-size:22px; letter-spacing:7px; color:var(--dim); }
@@ -483,7 +483,7 @@ function presenter(o){
     g+=`<path d="M216 340 L196 470" stroke="${GID}" stroke-width="3"/>`;   // front edge of the overlapping panel
     g+=col('M250 222 L198 360 L194 400');
     // small chest patch
-    g+=`<rect x="252" y="318" width="36" height="18" rx="3" fill="#2b2f37" stroke="${GID}" stroke-width="1.5"/><text x="270" y="331" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffc83d">HUSL</text>`;
+    g+=`<rect x="246" y="314" width="46" height="23" rx="3.5" fill="#2b2f37" stroke="${GID}" stroke-width="1.5"/><text x="269" y="330.5" text-anchor="middle" font-size="12" font-weight="900" fill="#ffc83d">HUSL</text>`;
     // belt: wrapped twice, square knot, rank bar on the tail
     const tw=3*Math.sin(t*2.2);
     g+=`<rect x="114" y="398" width="192" height="24" rx="5" fill="${BELT}"/><path d="M114 410 L306 410" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`;

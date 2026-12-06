@@ -458,7 +458,7 @@ const PS=0.8, PFEET=850;
 function toLocal(x,pt){ return [(pt[0]-(x-210*PS))/PS, (pt[1]-(PFEET-620*PS))/PS]; }
 function toStage(x,pt){ return [x-210*PS+pt[0]*PS, PFEET-620*PS+pt[1]*PS]; }
 function presenter(o){
-  const t=o.t, skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#1f2a44', shorts='#262a33', walk=o.walk||0, gi=o.gi||0, GI='#1b1d22', GID='#30333b', BELT=o.belt||window.BELT||'#7c3aed';
+  const t=o.t, skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#1f2a44', shorts='#262a33', walk=o.walk||0, gi=o.gi||0, GI='#1d2027', GID='#0e1014', GIC='#2a2e37', BELT=o.belt||window.BELT||'#7c3aed';
   const ph=t*11, bob=-7*Math.abs(Math.sin(ph))*walk, breathe=1+0.012*Math.sin(t*2.4), sway=(1-walk)*1.6*Math.sin(t*1.5) + (o.lean||0);
   let g=`<g transform="translate(${o.x-210*PS} ${PFEET-620*PS+(o.dy||0)}) scale(${PS})"><ellipse cx="210" cy="622" rx="150" ry="13" fill="rgba(0,0,0,.4)"/>`;
   g+=`<g transform="rotate(${sway} 210 620) translate(0 ${bob})">`;
@@ -469,15 +469,27 @@ function presenter(o){
     else { g+=`<line x1="${hx}" y1="420" x2="${kx}" y2="${ky}" stroke="${skin}" stroke-width="42" stroke-linecap="round"/><line x1="${kx}" y1="${ky}" x2="${ax}" y2="${ay}" stroke="${skin}" stroke-width="38" stroke-linecap="round"/>`;
     g+=`<g transform="translate(${ax-(side<0?158:262)+(side<0?-10:10)} ${ay-598})">${sneaker(side<0?158:262)}</g>`; } }
   if(gi){
-    g+=`<path d="M140 380 L280 380 L290 470 L222 470 L210 430 L198 470 L130 470 Z" fill="${GI}" stroke="${GI}" stroke-width="8" stroke-linejoin="round"/>`;
-    g+=`<g transform="translate(210 312) scale(${breathe}) translate(-210 -312)"><path d="M116 232 L304 232 L292 430 L128 430 Z" fill="${GI}" stroke="${GI}" stroke-width="22" stroke-linejoin="round"/>`;
-    g+=`<path d="M128 430 L292 430" stroke="${GID}" stroke-width="3"/><path d="M175 226 L245 226 L212 300 Z" fill="${skin}"/>`;
-    g+=`<path d="M170 224 L224 344 L226 404" fill="none" stroke="#c9971c" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>`;
-    g+=`<path d="M250 224 L196 352 L196 404" fill="none" stroke="#ffc83d" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M250 224 L196 352 L196 404" fill="none" stroke="${GID}" stroke-width="2" opacity=".6"/>`;
-    g+=`<rect x="246" y="326" width="44" height="22" rx="4" fill="#ffc83d"/><text x="268" y="342" text-anchor="middle" font-size="12" font-weight="900" fill="#0d0f13">HUSL</text>`;
-    g+=`<rect x="122" y="384" width="176" height="24" rx="6" fill="${BELT}"/><rect x="146" y="384" width="26" height="24" fill="#0d0f13" opacity="${BELT==='#111214'?0:0.85}"/>`;
+    // pants
+    g+=`<path d="M138 400 L282 400 L292 476 L222 476 L210 440 L198 476 L128 476 Z" fill="${GI}" stroke="${GI}" stroke-width="8" stroke-linejoin="round"/>`;
+    g+=`<g transform="translate(210 312) scale(${breathe}) translate(-210 -312)">`;
+    // jacket body, slightly flared skirt with side vents
+    g+=`<path d="M116 232 L304 232 L300 400 L310 462 L110 462 L120 400 Z" fill="${GI}" stroke="${GI}" stroke-width="20" stroke-linejoin="round"/>`;
+    g+=`<path d="M112 462 L120 432 M308 462 L300 432" stroke="${GID}" stroke-width="3"/><path d="M106 470 L314 470" stroke="${GID}" stroke-width="3" opacity=".8"/>`;
+    // chest V and the two thick collars (same fabric, quilted), left over right
+    g+=`<path d="M180 226 L240 226 L211 322 Z" fill="${skin}"/><path d="M180 226 L240 226 L211 250 Z" fill="${skinD}" opacity=".5"/>`;
+    const col=(d)=>`<path d="${d}" fill="none" stroke="${GIC}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>`
+      +`<path d="${d}" fill="none" stroke="${GID}" stroke-width="2" stroke-dasharray="1 0" transform="translate(-7 0)" opacity=".9"/><path d="${d}" fill="none" stroke="${GID}" stroke-width="2" transform="translate(7 0)" opacity=".9"/>`;
+    g+=col('M172 222 L224 344 L230 400');
+    g+=`<path d="M216 340 L196 470" stroke="${GID}" stroke-width="3"/>`;   // front edge of the overlapping panel
+    g+=col('M250 222 L198 360 L194 400');
+    // small chest patch
+    g+=`<rect x="252" y="318" width="36" height="18" rx="3" fill="#2b2f37" stroke="${GID}" stroke-width="1.5"/><text x="270" y="331" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffc83d">HUSL</text>`;
+    // belt: wrapped twice, square knot, rank bar on the tail
     const tw=3*Math.sin(t*2.2);
-    g+=`<path d="M206 404 L190 ${452+tw} L204 ${454+tw} L214 408 Z M216 404 L236 ${448-tw} L248 ${442-tw} L224 402 Z" fill="${BELT}"/><rect x="198" y="380" width="26" height="32" rx="7" fill="${BELT}" stroke="rgba(0,0,0,.35)" stroke-width="3"/></g>`;
+    g+=`<rect x="114" y="398" width="192" height="24" rx="5" fill="${BELT}"/><path d="M114 410 L306 410" stroke="rgba(0,0,0,.28)" stroke-width="2"/>`;
+    g+=`<path d="M204 418 L186 ${470+tw} L202 ${474+tw} L214 420 Z" fill="${BELT}"/><path d="M188 ${462+tw} L184 ${472+tw} L201 ${476+tw} L203 ${466+tw} Z" fill="#111214"/>`;
+    g+=`<path d="M218 418 L236 ${468-tw} L252 ${464-tw} L228 416 Z" fill="${BELT}"/>`;
+    g+=`<rect x="196" y="394" width="30" height="32" rx="8" fill="${BELT}" stroke="rgba(0,0,0,.35)" stroke-width="3"/><path d="M200 404 L222 416" stroke="rgba(0,0,0,.3)" stroke-width="3"/></g>`;
   } else {
   g+=`<path d="M142 372 L278 372 L286 488 L218 488 L210 436 L202 488 L134 488 Z" fill="${shorts}" stroke="${shorts}" stroke-width="8" stroke-linejoin="round"/>`;
   g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#ffc83d" letter-spacing="1">HUSL</text>`;
@@ -500,7 +512,7 @@ function presenter(o){
     if(gi){ const W=[lerp(E[0],H[0],0.72),lerp(E[1],H[1],0.72)];
       g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${skin}" stroke-width="28" stroke-linecap="round"/>`;
       g+=`<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${GI}" stroke-width="44" stroke-linecap="round"/><circle cx="${S[0]}" cy="${S[1]}" r="27" fill="${GI}"/>`;
-      g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${W[0]}" y2="${W[1]}" stroke="${GI}" stroke-width="40" stroke-linecap="round"/><line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${GID}" stroke-width="2" opacity=".7" stroke-dasharray="14 10"/>`; }
+      g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${W[0]}" y2="${W[1]}" stroke="${GI}" stroke-width="42" stroke-linecap="butt"/><line x1="${lerp(E[0],W[0],0.86)}" y1="${lerp(E[1],W[1],0.86)}" x2="${W[0]}" y2="${W[1]}" stroke="${GIC}" stroke-width="42"/><line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${GID}" stroke-width="2" opacity=".7" stroke-dasharray="14 10"/>`; }
     else {
     g+=`<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${skinD}" stroke-width="36" stroke-linecap="round"/>`;
     g+=`<circle cx="${S[0]}" cy="${S[1]}" r="25" fill="${shirt}"/>`;

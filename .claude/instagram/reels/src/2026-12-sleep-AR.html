@@ -505,12 +505,21 @@ function presenter(o){
   g+=`<text x="210" y="320" text-anchor="middle" x2="0" font-size="${o.pj?18:34}" font-weight="900" fill="#c9971c" letter-spacing="3" ${o.pj?'transform="translate(36 -40)"':''}>HUSL</text>`+(o.pj?'':`<text x="210" y="336" text-anchor="middle" font-size="10.5" font-weight="900" fill="#a87a12" letter-spacing="1.6">PROGRAMMING</text>`)+`</g>`; }
   // arms
   const tgt=o.target?toLocal(o.x,o.target):null, pside=o.side||(tgt?(tgt[0]<210?-1:1):1), pp=ease(o.pointP??1);
-  let headTilt=0, hold=null;
+  let headTilt=0, hold=null; const front=[], HS={};
   for(const side of [-1,1]){
     const S=[210+side*(gi?94:94*m),246];
     let H=[210+side*122+1.5*Math.sin(t*1.6+side), 472+1.5*Math.sin(t*1.9)], fing=null;   // rest: arms relaxed at the sides
-    const pose=o.pose||'hang';
+    const pose=o.pose||'hang'; HS[side]=null;
     if(pose==='bar'){ H=[210+side*92, 12+2*Math.sin(t*2)]; }
+    if(pose==='tummy'){ H= side===1 ? [222+14*Math.sin(t*5), 362+8*Math.cos(t*5)] : [174, 352]; if(side===1) front.push(1); }
+    if(pose==='scratch' && side===1){ H=[300+5*Math.sin(t*14), 48]; front.push(1); }
+    if(pose==='yawn' && side===1){ H=[224,160]; front.push(1); }
+    if(pose==='stretch'){ H=[210+side*78, -120+6*Math.sin(t*2+side)]; }
+    if(pose==='flex'){ H=[210+side*168, 118+4*Math.sin(t*3)]; }
+    if(pose==='shrug'){ H=[210+side*178, 248]; }
+    if(pose==='phone' && side===1){ H=[256,236]; front.push(1); }
+    if(pose==='eat'){ if(side===1){ const u=(Math.sin(t*4)+1)/2; H=[lerp(292,226,u), lerp(318,168,u)]; front.push(1); } else H=[150,320]; }
+    if(pose==='clip'){ H= side===1 ? [262,318] : [160,330]; }
     if(pose==='open'){ const w=Math.sin(t*2.5+side)*4; H=[210+side*205, 170+w]; }
     if(pose==='hang'){ H=[210+side*122+10*Math.sin(ph+(side>0?0:Math.PI))*walk, 472]; }
     if(pose==='drink' && side===1){ const u=ease(o.lift??1); H=[lerp(210+side*122,372,u), lerp(472,300,u)]; hold=H; }
@@ -528,8 +537,18 @@ function presenter(o){
     if(o.carry) g+=`<path d="M${H[0]-15} ${H[1]+4} Q${H[0]} ${H[1]-22} ${H[0]+15} ${H[1]+4}" stroke="#9aa0a8" stroke-width="9" fill="none"/><circle cx="${H[0]}" cy="${H[1]+34}" r="32" fill="#5b616c" stroke="#ffc83d" stroke-width="4"/><text x="${H[0]}" y="${H[1]+42}" text-anchor="middle" font-size="20" font-weight="900" fill="#ffc83d">32</text>`;
     if(fing && pp>0.5) g+=`<line x1="${H[0]}" y1="${H[1]}" x2="${H[0]+fing[0]*34}" y2="${H[1]+fing[1]*34}" stroke="${skin}" stroke-width="12" stroke-linecap="round"/>`;
     g+=`<circle cx="${H[0]}" cy="${H[1]}" r="17" fill="${skin}"/>`;
+    if(pose==='flex' && !gi){ const mx=lerp(S[0],E[0],0.55), my=lerp(S[1],E[1],0.55)-14*m; g+=`<ellipse cx="${mx}" cy="${my}" rx="${20*m*m}" ry="${15*m*m}" fill="${skinD}"/>`; }
+    HS[side]={E,H};
   }
   g+=photoHead(o.mood||'normal',0,t,210,92,headTilt+(o.headRot||0),290);
+  if(o.pose==='phone') g+=`<ellipse cx="210" cy="110" rx="95" ry="120" fill="#7fb6ff" opacity="${0.18+0.05*Math.sin(t*9)}"/>`;
+  for(const sd of front){ const {E,H}=HS[sd];
+    g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${skin}" stroke-width="${30*m}" stroke-linecap="round"/>`;
+    if(o.pose==='phone') g+=`<rect x="${H[0]-22}" y="${H[1]-62}" width="44" height="78" rx="8" fill="#111" stroke="#333" stroke-width="3"/><rect x="${H[0]-17}" y="${H[1]-56}" width="34" height="62" rx="4" fill="#7fb6ff"/>`;
+    if(o.pose==='eat') g+=`<line x1="${H[0]}" y1="${H[1]}" x2="${H[0]-8}" y2="${H[1]-44}" stroke="#d7dade" stroke-width="6" stroke-linecap="round"/><circle cx="${H[0]-9}" cy="${H[1]-46}" r="7" fill="#c98a55"/>`;
+    g+=`<circle cx="${H[0]}" cy="${H[1]}" r="17" fill="${skin}"/>`; }
+  if(o.pose==='eat' && HS[-1]){ const P=HS[-1].H; g+=`<ellipse cx="${P[0]-10}" cy="${P[1]-6}" rx="58" ry="17" fill="#f4f4f0" stroke="#c9ced6" stroke-width="3"/><ellipse cx="${P[0]-14}" cy="${P[1]-14}" rx="30" ry="11" fill="#8bc34a"/><ellipse cx="${P[0]+6}" cy="${P[1]-16}" rx="16" ry="9" fill="#c98a55"/><circle cx="${P[0]}" cy="${P[1]}" r="17" fill="${skin}"/>`; }
+  if(o.pose==='clip' && HS[1]){ const P=HS[1].H; g+=`<g transform="rotate(-8 ${P[0]-40} ${P[1]-40})"><rect x="${P[0]-95}" y="${P[1]-110}" width="110" height="140" rx="10" fill="#b07a3a"/><rect x="${P[0]-85}" y="${P[1]-96}" width="90" height="118" rx="4" fill="#fff"/><rect x="${P[0]-62}" y="${P[1]-118}" width="44" height="18" rx="5" fill="#777"/>${[0,1,2,3].map(k=>`<line x1="${P[0]-75}" y1="${P[1]-70+k*22}" x2="${P[0]-5}" y2="${P[1]-70+k*22}" stroke="#9aa0a8" stroke-width="5"/>`).join('')}</g><circle cx="${P[0]}" cy="${P[1]}" r="17" fill="${skin}"/>`; }
   if(hold && o.holdSvg) g+=o.holdSvg(hold)+`<circle cx="${hold[0]}" cy="${hold[1]}" r="19" fill="#c99470"/>`;
   return g+`</g></g>`;
 }
@@ -556,9 +575,33 @@ function bars(x,y,fat,mus,p){ // weight-lost composition bar, 3 kg total = 320px
     <text x="${x-W/2}" y="${y+92}" text-anchor="start" font-size="26" fill="${MUS}" opacity="${clamp((u-0.6)*4)}">عضل ${mus}</text></g>`; }
 function scaleBox(x,y,kg,p,s=1){ if(p<=0) return ''; return `<g transform="translate(${x} ${y}) scale(${s}) ${flip(p)}" opacity="${clamp(p*4)}">${box3d(-95,-44,190,88,22,GOLD)}<text x="0" y="14" text-anchor="middle" font-size="46" fill="#fff">${kg}</text><text x="0" y="-52" text-anchor="middle" font-size="40">⚖️</text></g>`; }
 function bodyP(t){ return {r: t<S(10)?0:ease((t-S(10))/(T[10].dur*0.8)), l: t<S(11)?0:ease((t-S(11))/(E(12)-S(11)))}; }
+// bed in stage coords; mode 'sleep' (lying, Zzz) or 'phone' (sitting up, scrolling)
+function bed(x,t,mode,col,face,o={}){
+  let g=`<g>`;
+  g+=`<rect x="${x-178}" y="610" width="26" height="230" rx="8" fill="#6b4a2e"/><rect x="${x+152}" y="720" width="26" height="120" rx="8" fill="#6b4a2e"/>`;
+  g+=`<rect x="${x-170}" y="760" width="340" height="60" rx="10" fill="#7d5737"/><rect x="${x-160}" y="730" width="320" height="40" rx="14" fill="#f1efe8"/>`;
+  g+=`<ellipse cx="${x-100}" cy="720" rx="62" ry="26" fill="#ffffff" stroke="#d9d6cc" stroke-width="3"/>`;
+  if(mode==='sleep'){
+    g+=photoHead(face,0,t*0.3,x-100,668,-78+2*Math.sin(t*1.2),190);
+    const br=4*Math.sin(t*2);
+    g+=`<path d="M${x-66} 742 Q${x-40} ${688-br} ${x+40} ${690-br} Q${x+130} ${692-br} ${x+158} 742 Z" fill="${col}" stroke="rgba(0,0,0,.15)" stroke-width="3"/>`;
+    g+=`<path d="M${x-58} 726 Q${x} ${706-br} ${x+60} ${708-br}" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none"/>`;
+    for(let k=0;k<3;k++){ const ph=((t*0.7+k/3)%1); g+=`<text x="${x-60+ph*70}" y="${610-ph*150}" font-size="${30+30*ph}" fill="#fff6c9" opacity="${1-ph}">z</text>`; }
+  } else {
+    const cid='bc'+Math.round(x);
+    g+=`<defs><clipPath id="${cid}"><rect x="${x-300}" y="0" width="600" height="745"/></clipPath></defs><g clip-path="url(#${cid})"><g transform="translate(0 40)">`+presenter({x,t,mood:face,pose:'phone',m:o.m??1,shirt:col,pj:col})+`</g></g>`;
+    g+=`<path d="M${x-150} 716 Q${x} 694 ${x+158} 716 L${x+164} 790 L${x-156} 790 Z" fill="${col}" stroke="rgba(0,0,0,.18)" stroke-width="3"/><path d="M${x-120} 740 Q${x} 726 ${x+130} 740" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none"/>`;
+  }
+  return g+`</g>`; }
+function scalePad(x){ return `<g><rect x="${x-95}" y="826" width="190" height="26" rx="10" fill="#e4e7ee"/><rect x="${x-95}" y="846" width="190" height="8" rx="4" fill="#9aa3b8"/><rect x="${x-28}" y="830" width="56" height="14" rx="4" fill="#0b1030"/></g>`; }
+function thought(x,y,txt,p){ if(p<=0) return ''; const q=back(p);
+  return `<g transform="translate(${x} ${y}) scale(${q})" opacity="${clamp(p*4)}"><circle cx="-60" cy="78" r="10" fill="#fff"/><circle cx="-38" cy="56" r="15" fill="#fff"/>
+    <ellipse cx="0" cy="0" rx="120" ry="58" fill="#fff"/><circle cx="-70" cy="-22" r="40" fill="#fff"/><circle cx="60" cy="-26" r="44" fill="#fff"/><text x="0" y="16" text-anchor="middle" font-size="54">${txt}</text></g>`; }
 function duo(t,o={}){ const bp=bodyP(t), faceR=t>=S(1)?'fresh':'normal', faceL=t>=S(2)?'tired':'normal';
-  return presenter({x:RX,t,mood:o.mr||faceR,m:1+0.18*bp.r,b:0,shirt:'#e9e4ff',pj:'#e9e4ff',...(o.R||{})})
-       + presenter({x:LX,t:t+0.7,mood:o.ml||faceL,m:1-0.2*bp.l,b:0,shirt:BLUE,pj:BLUE,headRot:t>=S(2)?-7:0,...(o.L||{})}); }
+  const dy=o.onScale?-26:0;
+  return (o.onScale?scalePad(RX)+scalePad(LX):'')
+       + presenter({x:RX,t,mood:o.mr||faceR,m:1+0.18*bp.r,b:0,shirt:'#e9e4ff',pj:'#e9e4ff',dy,pose:o.pr,...(o.R||{})})
+       + presenter({x:LX,t:t+0.7,mood:o.ml||faceL,m:1-0.2*bp.l,b:0,shirt:BLUE,pj:BLUE,dy,headRot:t>=S(2)&&!o.pl?-7:0,pose:o.pl,...(o.L||{})}); }
 function heads(t){ // persistent labels
   let g=`<line x1="395" y1="20" x2="395" y2="860" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-dasharray="10 10"/>`;
   const a=t-S(1), b=t-S(2);
@@ -571,44 +614,46 @@ function scene(t){
   if(at(0)){ ev('scene',0,t,'whoosh'); const lt=L(0);
     svg+=plateIcon(LX,200,0.7*back(lt/0.35)+0.001)+plateIcon(RX,200,0.7*back((lt-0.15)/0.35)+0.001);
     svg+=`<text x="395" y="215" text-anchor="middle" font-size="80" fill="#fff" opacity="${clamp((lt-0.4)/0.2)}">=</text>`;
-    return svg+duo(t); }
+    return svg+duo(t,{pr:'eat',pl:'eat',ml:'happy',mr:'happy'}); }
   // 1-2: 8.5h vs 5.5h
   if(at(1)||at(2)){ const two=t>=S(2); ev('scene',two?2:1,t,'pop');
-    const a=L(1); svg+=`<g transform="translate(${RX} 200) scale(${back(a/0.35)})" opacity="${clamp(a/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">🛏️</text><text x="70" y="-70" font-size="60">🌙</text></g>`;
-    if(two){ const b=L(2); svg+=`<g transform="translate(${LX} 215) scale(${back(b/0.35)})" opacity="${clamp(b/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">📱</text><text x="0" y="-95" text-anchor="middle" font-size="36" fill="#ff8a8a">2:30 AM</text></g>`; }
-    return svg+duo(t); }
+    const a=L(1); svg+=`<g transform="translate(${RX} 230) scale(${back(a/0.35)})" opacity="${clamp(a/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">🌙</text></g>`;
+    if(two){ const b=L(2); svg+=`<g transform="translate(${LX} 215) ${flip(b/0.35)}" opacity="${clamp(b/0.1)}">${box3d(-110,-50,220,100,22,'#ff8a8a')}<text x="0" y="18" text-anchor="middle" font-size="56" fill="#ff8a8a" opacity="${Math.sin(t*8)>-0.3?1:0.3}">2:30</text></g>`; }
+    const R1=bed(RX,t,'sleep','#e9e4ff','sleepy');
+    const L1=two? bed(LX,t,'phone',BLUE,'tired') : presenter({x:LX,t:t+0.7,mood:'normal',shirt:BLUE,pj:BLUE});
+    return svg+R1+L1; }
   // 3: who lost more fat?
   if(at(3)){ ev('scene',3,t,'whoosh'); const lt=L(3);
     svg+=`<text x="395" y="${230+8*Math.sin(t*6)}" text-anchor="middle" font-size="${170*back(lt/0.35)}" fill="${GOLD}" opacity="${clamp(lt/0.1)}">?</text>`;
-    return svg+duo(t); }
+    return svg+duo(t,{pr:'shrug',pl:'shrug'}); }
   // 4: same calories = same result?
   if(at(4)){ ev('scene',4,t,'whoosh'); const lt=L(4);
     svg+=tag(395,200,'نفس السعرات = نفس النتيجة؟','#fff',(lt-0.1)/0.3,40);
-    return svg+duo(t,{mr:'meh',ml:'meh'}); }
+    return svg+duo(t,{mr:'wink',ml:'meh',pr:'clip',pl:'clip'}); }
   // 5: wrong!
   if(at(5)){ ev('scene',5,t,'thud'); const lt=L(5), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
-    return svg+`<g transform="translate(${sh} 0)">`+duo(t,{mr:'judge',ml:'judge'})+`</g>`+stamp(lt-0.03,'غلط!',395,210,'#ff4d4d',110); }
+    return svg+`<g transform="translate(${sh} 0)">`+duo(t,{mr:'shock',ml:'shock',pr:'scratch',pl:'scratch'})+`</g>`+stamp(lt-0.03,'غلط!',395,210,'#ff4d4d',110); }
   // 6: the 2010 study
   if(at(6)){ ev('scene',6,t,'whoosh'); const lt=L(6);
     svg+=pill(395,200,'🧪 دراسة 2010','#0b1030',GOLD,(lt-0.15)/0.35,360);
-    return svg+src('Annals of Internal Medicine 2010',lt)+duo(t); }
+    return svg+src('Annals of Internal Medicine 2010',lt)+duo(t,{pr:'clip',pl:'clip',mr:'proud',ml:'normal'}); }
   // 7: same diet for two weeks, two sleep conditions — 14 nights fill up
   if(at(7)){ ev('scene',7,t,'whoosh'); const lt=L(7), D=T[7].dur, n=Math.min(14,Math.floor(14*lt/(D*0.85)));
     ev('n7',n,t,'tick');
     for(const [cx,col,ic] of [[RX,GOLD,'😴'],[LX,BLUE,'🥱']]) for(let k=0;k<14;k++){ const x=cx-120+(k%7)*40, y=150+Math.floor(k/7)*46, on=k<n;
       svg+=`<rect x="${x-17}" y="${y-19}" width="34" height="38" rx="8" fill="${on?col:'none'}" stroke="${on?col:'#2c3768'}" stroke-width="3"/>`; }
     svg+=`<text x="395" y="${290}" text-anchor="middle" font-size="36" fill="#fff" opacity="${clamp(lt/0.3)}">أسبوعين 🗓️</text>`;
-    return svg+src('Annals of Internal Medicine 2010')+duo(t); }
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{pr:'stretch',pl:'yawn'}); }
   // 8: scale dropped about the same
   if(at(8)){ ev('scene',8,t,'pop'); const lt=L(8), kg=(3*ease((lt-0.3)/1.4)).toFixed(1);
     ev('kg8',Math.floor(kg*2),t,'tick');
     svg+=scaleBox(RX,220,`-${kg} kg`,lt/0.35)+scaleBox(LX,220,`-${kg} kg`,(lt-0.1)/0.35);
-    return svg+src('Annals of Internal Medicine 2010')+duo(t); }
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{onScale:1}); }
   // 9: but lost from what?
   if(at(9)){ ev('scene',9,t,'whoosh'); const lt=L(9);
     svg+=scaleBox(RX,220,'-3 kg',1)+scaleBox(LX,220,'-3 kg',1);
     svg+=`<text x="395" y="${235+8*Math.sin(t*6)}" text-anchor="middle" font-size="${120*back((lt-0.6)/0.35)}" fill="${GOLD}" opacity="${clamp((lt-0.6)/0.1)}">?</text>`;
-    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:'skeptic',ml:'skeptic'}); }
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:'skeptic',ml:'skeptic',pr:'scratch',pl:'scratch',onScale:1}); }
   // 10-12: composition bars; bodies change
   if(at(10)||at(11)||at(12)){ const k=t>=S(12)?12:t>=S(11)?11:10; ev('scene',k,t,k===10?'ding':'pop');
     svg+=bars(RX,118,1.4,1.5,L(10)/0.8);
@@ -617,39 +662,39 @@ function scene(t){
     if(k===11) svg+=tag(LX,268,'دهون للنص',FAT,(L(11)-T[11].dur*0.55)/0.3,28);
     if(k===12){ ev('p60',1,t,'thud'); svg+=tag(LX,268,'عضل +60% 😩','#ff8a8a',L(12)/0.3,28); }
     if(k>=11) svg+=`<g opacity=".55">${tag(RX,268,'نص الوزن دهون 🔥',GOLD,1,28)}</g>`;
-    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:k===10?'proud':'fresh',ml:k===12?'shock':'tired'}); }
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:k===10?'proud':'fresh',ml:k===12?'shock':'tired',pr:'flex',pl:k===12?'scratch':'hang'}); }
   // 13: short sleep burns muscle, keeps fat
   if(at(13)){ ev('scene',13,t,'whoosh'); const lt=L(13);
     svg+=tag(LX,145,'💪 ↓',MUS,(lt-0.2)/0.3,40)+tag(LX,250,'🧈 ↑',FAT,(lt-T[13].dur*0.55)/0.3,40);
     svg+=tag(RX,145,'💪 ✓',GOLD,(lt-0.2)/0.3,40)+tag(RX,250,'🔥 دهون',GOLD,(lt-T[13].dur*0.55)/0.3,40);
-    return svg+duo(t,{ml:'tired'}); }
+    return svg+duo(t,{ml:'meh',pr:'flex',pl:'hang'}); }
   // 14: and they were hungrier — food floats to the short-sleep side
   if(at(14)){ ev('scene',14,t,'pop'); const lt=L(14);
-    ['🍕','🍩','🍔'].forEach((f,k)=>{ const p=ease((lt-0.2-k*0.25)/0.6); svg+=`<text x="${lerp(395,LX-90+k*90,p)}" y="${lerp(120,230,p)}" text-anchor="middle" font-size="${60+30*p}" opacity="${clamp((lt-0.2-k*0.25)*4)}">${f}</text>`; });
-    return svg+duo(t,{ml:'crave'}); }
+    svg+=thought(LX+30,190,['🍕','🍕🍩','🍕🍩🍔'][Math.min(2,Math.floor(Math.max(0,lt-0.3)/0.45))],(lt-0.2)/0.35);
+    return svg+duo(t,{ml:'crave',pl:'tummy',mr:'happy'}); }
   // 15: sleep is part of the diet
   if(at(15)){ ev('scene',15,t,'whoosh'); const lt=L(15), D=T[15].dur;
     const it=[['🥗',0.1],['+',0.3],['🏋️',0.45],['+',0.65],['😴',0.8]];
     svg+=`<text x="395" y="140" text-anchor="middle" font-size="44" fill="#fff" opacity="${clamp(lt/0.3)}">الدايت =</text>`;
     it.forEach(([e,f],k)=>{ const p=(lt-D*f*0.8)/0.3; if(p>0&&e!=='+') ev('d15'+k,1,t,'pop'); svg+=`<text x="${235+k*80}" y="240" text-anchor="middle" font-size="${e==='+'?54:80}" fill="#fff" transform="translate(0 0)" opacity="${clamp(p*4)}">${e}</text>`; });
-    return svg+duo(t); }
+    return svg+duo(t,{pr:'clip',mr:'proud',pl:'hang',ml:'meh'}); }
   // 16: at least 7 hours
   if(at(16)){ ev('scene',16,t,'ding'); const lt=L(16);
     svg+=`<g transform="translate(395 210) scale(${back(lt/0.4)})" opacity="${clamp(lt/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="130" fill="${GOLD}">7+</text><text x="0" y="60" text-anchor="middle" font-size="44" fill="#fff">ساعات نوم 😴</text></g>`;
-    return svg+duo(t,{mr:'happy'}); }
+    return svg+bed(RX,t,'sleep','#e9e4ff','sleepy')+bed(LX,t+0.5,'sleep',BLUE,'sleepy'); }
   // 17-18: same scale, different body
   if(at(17)||at(18)){ const e8=t>=S(18); ev('scene',e8?18:17,t,e8?'ding':'whoosh'); const l=L(17);
     svg+=scaleBox(395,190,'-3 kg',l/0.35,1.15);
     if(e8){ const r=L(18); svg+=tag(RX,262,'حرق دهون 🔥',GOLD,r/0.3,30)+tag(LX,262,'حرق عضل 😩','#ff8a8a',(r-0.15)/0.3,30);
       svg+=tag(395,790,'بعد أسبوعين بس','#fff',(r-0.4)/0.3,30); }
-    return svg+duo(t,{mr:'proud'}); }
+    return svg+duo(t,{mr:'proud',pr:'flex',ml:'meh',pl:'hang'}); }
   // 19-20: CTA
   ev('scene',19,t,'whoosh'); const lt=L(19), D=E(20)-S(19);
   const bs=[['8 ساعات 😴',RX,175,-1],['5 ساعات 🥱',LX,175,1],['4 ساعات 💀',395,285,1]];
   bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.5)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=`<g transform="translate(${b[1]} ${b[2]}) scale(.78) translate(${-b[1]} ${-b[2]})">`+bubble(b[1],b[2],b[0],p,b[3])+`</g>`; });
   if(t>=S(20)) svg+=`<text x="395" y="${180+8*Math.sin(t*8)}" text-anchor="middle" font-size="64">📩</text>`;
   if(lt>D*0.85){ ev('win',1,t,'ding'); svg+=confetti(lt-D*0.85); }
-  return svg+duo(t,{mr:'happy',ml:'wink'});
+  return svg+duo(t,{mr:'happy',ml:'wink',pr:t>=S(20)?'phone':'hang'});
 }
 
 function caption(t){

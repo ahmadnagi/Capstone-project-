@@ -135,7 +135,7 @@ function plate(H, r, col, label){
 }
 
 // ---------- real-face sticker head ----------
-const FACE = {normal:['f3/face_normal.png',358,568], strain:['f3/face_strain.png',353,568], happy:['f3/face_happy.png',345,568], cool:['f3/face_smug.png',355,568], breath:['f4/face_breath.png',393,568,'f4/face_breath_red.png'], proud:['f4/face_proud.png',421,568], crave:['f4/face_crave.png',381,568], shock:['f4/face_shock.png',335,568], judge:['f4/face_judge.png',345,568], wink:['f4/face_wink.png',349,568], meh:['f4/face_meh.png',363,568], skeptic:['f5/face_skeptic.png',338,568], sleepy:['f5/face_sleepy.png',323,568], full:['f5/face_full.png',322,568], fresh:['f7/face_fresh.png',361,568], tired:['f7/face_tired.png',330,568], fighter:['f6/face_fighter.png',324,568], stiff:['f6/face_stiff.png',333,568], awkward:['f6/face_awkward.png',332,568], calm2:['f6/face_calm2.png',348,568]};
+const FACE = {normal:['f3/face_normal.png',358,568], strain:['f3/face_strain.png',353,568], happy:['f3/face_happy.png',345,568], cool:['f3/face_smug.png',355,568], breath:['f4/face_breath.png',393,568,'f4/face_breath_red.png'], proud:['f4/face_proud.png',421,568], crave:['f4/face_crave.png',381,568], shock:['f4/face_shock.png',335,568], judge:['f4/face_judge.png',345,568], wink:['f4/face_wink.png',349,568], meh:['f4/face_meh.png',363,568], skeptic:['f5/face_skeptic.png',338,568], sleepy:['f5/face_sleepy.png',323,568], full:['f5/face_full.png',322,568], fresh:['f7/face_fresh.png',361,568], tired:['f7/face_tired.png',339,568], fighter:['f6/face_fighter.png',324,568], stiff:['f6/face_stiff.png',333,568], awkward:['f6/face_awkward.png',332,568], calm2:['f6/face_calm2.png',348,568]};
 
 // ---------- sunglasses styles ----------
 function glintPath(gx, y, lh){ return `<path d="M${gx} ${y-14} L${gx+18} ${y-14} L${gx-6} ${y+lh+14} L${gx-24} ${y+lh+14} Z" fill="#fff" opacity=".75"/><path d="M${gx+26} ${y-14} L${gx+32} ${y-14} L${gx+8} ${y+lh+14} L${gx+2} ${y+lh+14} Z" fill="#fff" opacity=".5"/>`; }
@@ -627,7 +627,7 @@ function scene(t){
   // 17-18: same scale, different body
   if(at(17)||at(18)){ const e8=t>=S(18); ev('scene',e8?18:17,t,e8?'ding':'whoosh'); const l=L(17);
     svg+=scaleBox(395,190,'-3 kg',l/0.35,1.15);
-    if(e8){ const r=L(18); svg+=tag(RX,310,'حرق دهون 🔥',GOLD,r/0.3,34)+tag(LX,310,'حرق عضل 😩','#ff8a8a',(r-0.15)/0.3,34);
+    if(e8){ const r=L(18); svg+=tag(RX,262,'حرق دهون 🔥',GOLD,r/0.3,30)+tag(LX,262,'حرق عضل 😩','#ff8a8a',(r-0.15)/0.3,30);
       svg+=tag(395,790,'بعد أسبوعين بس','#fff',(r-0.4)/0.3,30); }
     return svg+duo(t,{mr:'proud'}); }
   // 19-20: CTA

@@ -348,7 +348,7 @@ function stamp(lt, text, x, y, col='#ff4d4d', size=130, wf=4.2){
   if(lt<0) return '';
   const p=back(lt/0.28), sc=2.2-1.2*p;
   return `<g transform="translate(${x} ${y}) rotate(-10) scale(${sc})" opacity="${clamp(lt/0.08)}">
-    <rect x="${-size*wf/2}" y="${-size*0.62}" width="${size*wf}" height="${size*1.24}" rx="22" fill="rgba(13,15,19,.88)" stroke="${col}" stroke-width="12"/>
+    <rect x="${-size*wf/2}" y="${-size*0.62+14}" width="${size*wf}" height="${size*1.24}" rx="22" fill="#5a0f12" stroke="#5a0f12" stroke-width="12"/><rect x="${-size*wf/2}" y="${-size*0.62}" width="${size*wf}" height="${size*1.24}" rx="22" fill="rgba(13,15,19,.92)" stroke="${col}" stroke-width="12"/>
     <text x="0" y="${size*0.05}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" fill="${col}">${text}</text></g>`;
 }
 function chip(x,y,txt,on,bump=0){
@@ -385,7 +385,7 @@ function plateIcon(x,y,s=1){
   </g>`;
 }
 function xMark(x,y,s,p){ const a=s*p; return `<g transform="translate(${x} ${y})" opacity="${clamp(p*3)}"><line x1="${-s}" y1="${-s}" x2="${-s+2*a}" y2="${-s+2*a}" stroke="#ff4d4d" stroke-width="${s*0.22}" stroke-linecap="round"/>${p>0.5?`<line x1="${s}" y1="${-s}" x2="${s-2*(a-s*0.5)*2}" y2="${-s+2*(a-s*0.5)*2}" stroke="#ff4d4d" stroke-width="${s*0.22}" stroke-linecap="round"/>`:''}</g>`; }
-function pill(x,y,txt,col,bg,p=1,w=300){ return `<g transform="translate(${x} ${y}) scale(${back(p)})" opacity="${clamp(p*4)}"><rect x="${-w/2}" y="-40" width="${w}" height="80" rx="40" fill="${bg}"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="40" fill="${col}">${txt}</text></g>`; }
+function pill(x,y,txt,col,bg,p=1,w=300){ if(p<=0) return ''; return `<g transform="translate(${x} ${y}) ${flip(p)}" opacity="${clamp(p*4)}"><rect x="${-w/2+4}" y="-28" width="${w}" height="80" rx="40" fill="#000" opacity=".35" style="filter:blur(6px)"/><rect x="${-w/2}" y="-31" width="${w}" height="80" rx="40" fill="${bg}"/><rect x="${-w/2}" y="-31" width="${w}" height="80" rx="40" fill="#000" opacity=".35"/><rect x="${-w/2}" y="-40" width="${w}" height="80" rx="40" fill="${bg}"/><path d="M${-w/2+40} -33 L${w/2-40} -33" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="40" fill="${col}">${txt}</text></g>`; }
 // ---------- protein reel: props ----------
 const MAIN={x:395-260*1.38,y:215,s:1.38};
 function head(mood,t,x,y,Hh,rot=0){ return photoHead(mood,0,t,x,y,rot,Hh); }
@@ -447,7 +447,8 @@ function strikeText(lt,txt,x,y,size,at=0.25){
     <line x1="${-size*1.6}" y1="${size*0.1}" x2="${-size*1.6+size*3.2*sp}" y2="${size*0.1-size*0.4*sp}" stroke="#ff4d4d" stroke-width="${size*0.13}" stroke-linecap="round" opacity="${sp>0.01?1:0}"/></g>`;
 }
 function bubble(x,y,txt,p,flip=1){
-  return `<g transform="translate(${x} ${y}) scale(${back(p)})" opacity="${clamp(p*4)}"><rect x="-150" y="-50" width="300" height="100" rx="30" fill="#fff"/><path d="M${-60*flip} 46 L${-90*flip} 90 L${-20*flip} 48 Z" fill="#fff"/>
+  if(p<=0) return '';
+  return `<g transform="translate(${x} ${y}) scale(${back(p)})" opacity="${clamp(p*4)}"><rect x="-146" y="-38" width="300" height="100" rx="30" fill="#000" opacity=".3" style="filter:blur(6px)"/><rect x="-150" y="-41" width="300" height="100" rx="30" fill="#b9c2d6"/><path d="M${-60*flip} 55 L${-90*flip} 99 L${-20*flip} 57 Z" fill="#b9c2d6"/><rect x="-150" y="-50" width="300" height="100" rx="30" fill="#fff"/><path d="M${-60*flip} 46 L${-90*flip} 90 L${-20*flip} 48 Z" fill="#fff"/><path d="M-120 -42 L120 -42" stroke="#fff" stroke-width="3"/>
     <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="46" fill="#0d0f13">${txt}</text></g>`;
 }
 
@@ -532,16 +533,28 @@ function presenter(o){
   if(hold && o.holdSvg) g+=o.holdSvg(hold)+`<circle cx="${hold[0]}" cy="${hold[1]}" r="19" fill="#c99470"/>`;
   return g+`</g></g>`;
 }
+// 3D-ish box: dark extrusion below, gradient face, top shine
+let __gid=0;
+function box3d(x,y,w,h,rx,edge,face='#0f1838',depth=9){ const id='g'+(++__gid);
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient></defs>
+  <rect x="${x+4}" y="${y+depth+6}" width="${w}" height="${h}" rx="${rx}" fill="#000" opacity=".35" style="filter:blur(6px)"/>
+  <rect x="${x}" y="${y+depth}" width="${w}" height="${h}" rx="${rx}" fill="${edge}" />
+  <rect x="${x}" y="${y+depth}" width="${w}" height="${h}" rx="${rx}" fill="#000" opacity=".45"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${face}" stroke="${edge}" stroke-width="5"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="url(#${id})"/>
+  <path d="M${x+rx} ${y+6} L${x+w-rx} ${y+6}" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>`; }
+function flip(p){ const q=back(p); return `scale(${q} ${clamp(0.25+0.75*ease(p*1.4))}) rotate(${(1-ease(p))*-6})`; }
 // ---------- sleep reel: split screen, right = 8.5h, left = 5.5h ----------
 const RX=590, LX=200, GOLD='#ffd678', BLUE='#9aa3c9', FAT='#ff9f43', MUS='#5ec8ff';
 function src(txt,p=1){ const w=40+txt.length*14; return `<g opacity="${clamp(p*3)}"><rect x="${395-w/2}" y="-64" width="${w}" height="44" rx="12" fill="rgba(8,12,32,.8)" stroke="#2c3768" stroke-width="2"/><text x="395" y="-34" text-anchor="middle" font-size="24" fill="#c9ced6">📚 ${txt}</text></g>`; }
-function tag(x,y,txt,col,p,fs=44){ const q=back(p), w=Math.max(200,[...txt].length*fs*0.55+40); return `<g transform="translate(${x} ${y}) scale(${q})" opacity="${clamp(p*4)}"><rect x="${-w/2}" y="${-fs*0.95}" width="${w}" height="${fs*1.9}" rx="${fs*0.5}" fill="rgba(8,12,32,.85)" stroke="${col}" stroke-width="5"/><text x="0" y="${fs*0.12}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" fill="${col}">${txt}</text></g>`; }
-function bars(x,y,fat,mus,p){ // weight-lost composition bar, 3 kg total = 300px
-  const W=340, f=W*fat/3, m=W*mus/3, u=ease(p);
-  return `<g opacity="${clamp(p*4)}"><rect x="${x-W/2}" y="${y}" width="${W}" height="70" rx="16" fill="#0b1030" stroke="#2c3768" stroke-width="3"/>
-    <rect x="${x+W/2-f*u}" y="${y+6}" width="${f*u}" height="58" rx="10" fill="${FAT}"/><rect x="${x+W/2-f*u-m*u}" y="${y+6}" width="${m*u}" height="58" rx="10" fill="${MUS}"/>
-    ${u>0.6?`<text x="${x+W/2-f/2}" y="${y+44}" text-anchor="middle" font-size="25" fill="#0b1030">دهون ${fat}</text><text x="${x+W/2-f-m/2}" y="${y+44}" text-anchor="middle" font-size="25" fill="#0b1030">عضل ${mus}</text>`:''}</g>`; }
-function scaleBox(x,y,kg,p,s=1){ return `<g transform="translate(${x} ${y}) scale(${s*back(p)})" opacity="${clamp(p*4)}"><rect x="-95" y="-44" width="190" height="88" rx="22" fill="#0b1030" stroke="${GOLD}" stroke-width="4"/><text x="0" y="14" text-anchor="middle" font-size="46" fill="#fff">${kg}</text><text x="0" y="-52" text-anchor="middle" font-size="40">⚖️</text></g>`; }
+function tag(x,y,txt,col,p,fs=44){ if(p<=0) return ''; const w=Math.max(200,[...txt].length*fs*0.55+40); return `<g transform="translate(${x} ${y}) ${flip(p)}" opacity="${clamp(p*4)}">${box3d(-w/2,-fs*0.95,w,fs*1.9,fs*0.5,col)}<text x="0" y="${fs*0.12}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" fill="${col}">${txt}</text></g>`; }
+function bars(x,y,fat,mus,p){ // weight-lost composition bar, 3 kg total = 320px
+  if(p<=0) return ''; const W=320, f=W*fat/3, m=W*mus/3, u=ease(p);
+  return `<g opacity="${clamp(p*4)}">${box3d(x-W/2-8,y-8,W+16,62,16,'#3b6f78','#0c2226',7)}
+    <rect x="${x+W/2-f*u}" y="${y}" width="${f*u}" height="46" rx="10" fill="${FAT}"/><rect x="${x+W/2-f*u-m*u}" y="${y}" width="${m*u}" height="46" rx="10" fill="${MUS}"/>
+    <text x="${x+W/2}" y="${y+92}" text-anchor="end" font-size="26" fill="${FAT}" opacity="${clamp((u-0.6)*4)}">دهون ${fat}</text>
+    <text x="${x-W/2}" y="${y+92}" text-anchor="start" font-size="26" fill="${MUS}" opacity="${clamp((u-0.6)*4)}">عضل ${mus}</text></g>`; }
+function scaleBox(x,y,kg,p,s=1){ if(p<=0) return ''; return `<g transform="translate(${x} ${y}) scale(${s}) ${flip(p)}" opacity="${clamp(p*4)}">${box3d(-95,-44,190,88,22,GOLD)}<text x="0" y="14" text-anchor="middle" font-size="46" fill="#fff">${kg}</text><text x="0" y="-52" text-anchor="middle" font-size="40">⚖️</text></g>`; }
 function bodyP(t){ return {r: t<S(10)?0:ease((t-S(10))/(T[10].dur*0.8)), l: t<S(11)?0:ease((t-S(11))/(E(12)-S(11)))}; }
 function duo(t,o={}){ const bp=bodyP(t), faceR=t>=S(1)?'fresh':'normal', faceL=t>=S(2)?'tired':'normal';
   return presenter({x:RX,t,mood:o.mr||faceR,m:1+0.18*bp.r,b:0,shirt:'#e9e4ff',pj:'#e9e4ff',...(o.R||{})})
@@ -562,7 +575,7 @@ function scene(t){
   // 1-2: 8.5h vs 5.5h
   if(at(1)||at(2)){ const two=t>=S(2); ev('scene',two?2:1,t,'pop');
     const a=L(1); svg+=`<g transform="translate(${RX} 200) scale(${back(a/0.35)})" opacity="${clamp(a/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">🛏️</text><text x="70" y="-70" font-size="60">🌙</text></g>`;
-    if(two){ const b=L(2); svg+=`<g transform="translate(${LX} 200) scale(${back(b/0.35)})" opacity="${clamp(b/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">📱</text><text x="0" y="-80" text-anchor="middle" font-size="40" fill="#ff8a8a">2:30 AM</text></g>`; }
+    if(two){ const b=L(2); svg+=`<g transform="translate(${LX} 215) scale(${back(b/0.35)})" opacity="${clamp(b/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">📱</text><text x="0" y="-95" text-anchor="middle" font-size="36" fill="#ff8a8a">2:30 AM</text></g>`; }
     return svg+duo(t); }
   // 3: who lost more fat?
   if(at(3)){ ev('scene',3,t,'whoosh'); const lt=L(3);
@@ -598,17 +611,17 @@ function scene(t){
     return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:'skeptic',ml:'skeptic'}); }
   // 10-12: composition bars; bodies change
   if(at(10)||at(11)||at(12)){ const k=t>=S(12)?12:t>=S(11)?11:10; ev('scene',k,t,k===10?'ding':'pop');
-    svg+=bars(RX,130,1.4,1.5,L(10)/0.8);
-    if(k>=11) svg+=bars(LX,130,0.6,2.4,L(11)/0.9);
-    if(k===10 && L(10)>T[10].dur*0.6){ ev('f10',1,t,'ding'); svg+=tag(RX,280,'نص الوزن دهون 🔥',GOLD,(L(10)-T[10].dur*0.6)/0.3,34); }
-    if(k===11) svg+=tag(LX,280,'دهون ÷ 2',FAT,(L(11)-T[11].dur*0.55)/0.3,34);
-    if(k===12){ ev('p60',1,t,'thud'); svg+=tag(LX,285,'عضل +60% 😩','#ff8a8a',L(12)/0.3,36); }
-    if(k>=11) svg+=`<g opacity=".55">${tag(RX,280,'نص الوزن دهون 🔥',GOLD,1,34)}</g>`;
+    svg+=bars(RX,118,1.4,1.5,L(10)/0.8);
+    if(k>=11) svg+=bars(LX,118,0.6,2.4,L(11)/0.9);
+    if(k===10 && L(10)>T[10].dur*0.6){ ev('f10',1,t,'ding'); svg+=tag(RX,268,'نص الوزن دهون 🔥',GOLD,(L(10)-T[10].dur*0.6)/0.3,28); }
+    if(k===11) svg+=tag(LX,268,'دهون للنص',FAT,(L(11)-T[11].dur*0.55)/0.3,28);
+    if(k===12){ ev('p60',1,t,'thud'); svg+=tag(LX,268,'عضل +60% 😩','#ff8a8a',L(12)/0.3,28); }
+    if(k>=11) svg+=`<g opacity=".55">${tag(RX,268,'نص الوزن دهون 🔥',GOLD,1,28)}</g>`;
     return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:k===10?'proud':'fresh',ml:k===12?'shock':'tired'}); }
   // 13: short sleep burns muscle, keeps fat
   if(at(13)){ ev('scene',13,t,'whoosh'); const lt=L(13);
-    svg+=tag(LX,170,'💪 ↓',MUS,(lt-0.2)/0.3,50)+tag(LX,290,'🧈 ↑',FAT,(lt-T[13].dur*0.55)/0.3,50);
-    svg+=tag(RX,170,'💪 ✓',GOLD,(lt-0.2)/0.3,50)+tag(RX,290,'🔥 دهون',GOLD,(lt-T[13].dur*0.55)/0.3,44);
+    svg+=tag(LX,145,'💪 ↓',MUS,(lt-0.2)/0.3,40)+tag(LX,250,'🧈 ↑',FAT,(lt-T[13].dur*0.55)/0.3,40);
+    svg+=tag(RX,145,'💪 ✓',GOLD,(lt-0.2)/0.3,40)+tag(RX,250,'🔥 دهون',GOLD,(lt-T[13].dur*0.55)/0.3,40);
     return svg+duo(t,{ml:'tired'}); }
   // 14: and they were hungrier — food floats to the short-sleep side
   if(at(14)){ ev('scene',14,t,'pop'); const lt=L(14);
@@ -632,9 +645,9 @@ function scene(t){
     return svg+duo(t,{mr:'proud'}); }
   // 19-20: CTA
   ev('scene',19,t,'whoosh'); const lt=L(19), D=E(20)-S(19);
-  const bs=[['8 ساعات 😴',RX,170,-1],['5 ساعات 🥱',LX,150,1],['4 ساعات 💀',LX+20,300,1]];
-  bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.5)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=bubble(b[1],b[2],b[0],p,b[3]); });
-  if(t>=S(20)) svg+=`<text x="${RX+40}" y="${300+10*Math.sin(t*8)}" text-anchor="middle" font-size="80">📩</text>`;
+  const bs=[['8 ساعات 😴',RX,175,-1],['5 ساعات 🥱',LX,175,1],['4 ساعات 💀',395,285,1]];
+  bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.5)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=`<g transform="translate(${b[1]} ${b[2]}) scale(.78) translate(${-b[1]} ${-b[2]})">`+bubble(b[1],b[2],b[0],p,b[3])+`</g>`; });
+  if(t>=S(20)) svg+=`<text x="395" y="${180+8*Math.sin(t*8)}" text-anchor="middle" font-size="64">📩</text>`;
   if(lt>D*0.85){ ev('win',1,t,'ding'); svg+=confetti(lt-D*0.85); }
   return svg+duo(t,{mr:'happy',ml:'wink'});
 }

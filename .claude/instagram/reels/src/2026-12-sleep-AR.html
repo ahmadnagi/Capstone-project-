@@ -36,8 +36,8 @@
 <svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#ffc83d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
-const HL = [["جوجيتسو"],[],["الماتّ."],["الانفجارية","أسرع","وأقوى."],["4","أسابيع،"],["الجسدية","الانفجارية"],["أكتر","بكتير"],["التكنيك"],["قوة","أعلى","وقبضة","أقوى."],["الثبات،","الأيزومتريك،"],["البار،","ديد","هانج،"],["الفارمر","كاري،","البليت","بينش."],[],["11","دراسة","المرونة"],["مش","هيبطّأك"],["مرتين","تقيلة","وقصيرة،"],["مقاومة","ولا","لأ؟"]];
-const RED = [["بطيء","وتقيل","وناشف."],["أي","كلام!"],[],[],[],[],[],[],[],[],[],[],["ناشف،"],[],[],[],[]];
+const HL = [["بالظبط…"],["8","ساعات","ونص،"],["5","ساعات","ونص."],["دهون","أكتر؟"],[],[],["2010"],["أسبوعين:"],["نفس","الرقم"],["إيه؟"],["نص","دهون."],[],["60%!"],["عضل"],["جعانين","أكتر."],["جزء","الدايت"],["7","ساعات."],["الميزان…"],["مختلف","تماماً."],["كام","ساعة؟"],["4","ساعات"]];
+const RED = [[],[],[],[],["نفس","النتيجة."],["غلط!"],[],[],[],[],[],["قلّت","للنص،"],["والعضل"],["قلة","النوم","ويحوّش","دهون."],[],["رفاهية."],[],[],[],[],[]];
 const T = TIMES.map((b,i)=>({s:b.text, start:b.start, dur:b.dur, h:HL[i]||[], r:RED[i]||[], n:b.text.split(/\s+/).length}));
 const TOTAL = window.TOTAL;
 const S = i => T[i].start, E = i => T[i].start + T[i].dur;
@@ -532,121 +532,111 @@ function presenter(o){
   if(hold && o.holdSvg) g+=o.holdSvg(hold)+`<circle cx="${hold[0]}" cy="${hold[1]}" r="19" fill="#c99470"/>`;
   return g+`</g></g>`;
 }
-// ---------- BJJ reel: scenes (one per spoken line) ----------
-const XS=[600,600,600, 600, null, 640,640, 620,620, 600, 395, 395, 600,600, 395, 600, 395];
-const GI_FROM=14;
-function where(t){ let i=0; for(let k=0;k<T.length;k++) if(t>=S(k)) i=k;
-  let p=i-1; while(p>=0 && XS[p]==null) p--; const cur=XS[i]??XS[p]??395, prev=p>=0?XS[p]:cur, lt=t-S(i);
-  const u=(i===0)?1:clamp(lt/0.5); return {x:lerp(prev,cur,inout(u)), walk:(prev!==cur && u<1)?1:0}; }
-function P(t,mood,o={}){ const w=where(t); return presenter({x:w.x,walk:w.walk,t,mood,gi:t>=S(GI_FROM)+0.18?1:0,...o}); }
-function src(txt,p=1){ return `<g opacity="${clamp(p*3)}"><rect x="16" y="14" width="${26+txt.length*15}" height="46" rx="12" fill="rgba(13,15,19,.75)" stroke="#3a3f4b" stroke-width="2"/><text x="32" y="45" font-size="25" fill="#c9ced6">📚 ${txt}</text></g>`; }
-function benefit(t){ // 4-step benefit counter, top right
-  let n=0; for(const [k,i] of [[1,3],[2,7],[3,9],[4,12]]) if(t>=S(i)) n=k;
-  if(t<S(2)||t>=S(14)) return '';
-  const lt=t-S(2);
-  return `<g opacity="${clamp(lt/0.3)}"><text x="760" y="48" text-anchor="end" font-size="30" fill="#8a8f98">فوايد الحديد</text>`+pills(610,96,4,n,'#ffc83d')+`</g>`;
-}
-function bigNum(n,x,y,lt){ const p=back(lt/0.35); return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.1)}"><circle r="74" fill="#ffc83d"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="96" fill="#0d0f13">${n}</text></g>`; }
-function tag(x,y,txt,col,p){ const q=back(p), w=Math.max(300,[...txt].length*33+40); return `<g transform="translate(${x} ${y}) scale(${q})" opacity="${clamp(p*4)}"><rect x="${-w/2}" y="-52" width="${w}" height="104" rx="26" fill="#1a1d24" stroke="${col}" stroke-width="6"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="${col}">${txt}</text></g>`; }
+// ---------- sleep reel: split screen, right = 8.5h, left = 5.5h ----------
+const RX=590, LX=200, GOLD='#ffd678', BLUE='#9aa3c9', FAT='#ff9f43', MUS='#5ec8ff';
+function src(txt,p=1){ const w=40+txt.length*14; return `<g opacity="${clamp(p*3)}"><rect x="${395-w/2}" y="-64" width="${w}" height="44" rx="12" fill="rgba(8,12,32,.8)" stroke="#2c3768" stroke-width="2"/><text x="395" y="-34" text-anchor="middle" font-size="24" fill="#c9ced6">📚 ${txt}</text></g>`; }
+function tag(x,y,txt,col,p,fs=44){ const q=back(p), w=Math.max(200,[...txt].length*fs*0.55+40); return `<g transform="translate(${x} ${y}) scale(${q})" opacity="${clamp(p*4)}"><rect x="${-w/2}" y="${-fs*0.95}" width="${w}" height="${fs*1.9}" rx="${fs*0.5}" fill="rgba(8,12,32,.85)" stroke="${col}" stroke-width="5"/><text x="0" y="${fs*0.12}" text-anchor="middle" dominant-baseline="middle" font-size="${fs}" fill="${col}">${txt}</text></g>`; }
+function bars(x,y,fat,mus,p){ // weight-lost composition bar, 3 kg total = 300px
+  const W=340, f=W*fat/3, m=W*mus/3, u=ease(p);
+  return `<g opacity="${clamp(p*4)}"><rect x="${x-W/2}" y="${y}" width="${W}" height="70" rx="16" fill="#0b1030" stroke="#2c3768" stroke-width="3"/>
+    <rect x="${x+W/2-f*u}" y="${y+6}" width="${f*u}" height="58" rx="10" fill="${FAT}"/><rect x="${x+W/2-f*u-m*u}" y="${y+6}" width="${m*u}" height="58" rx="10" fill="${MUS}"/>
+    ${u>0.6?`<text x="${x+W/2-f/2}" y="${y+44}" text-anchor="middle" font-size="25" fill="#0b1030">دهون ${fat}</text><text x="${x+W/2-f-m/2}" y="${y+44}" text-anchor="middle" font-size="25" fill="#0b1030">عضل ${mus}</text>`:''}</g>`; }
+function scaleBox(x,y,kg,p,s=1){ return `<g transform="translate(${x} ${y}) scale(${s*back(p)})" opacity="${clamp(p*4)}"><rect x="-95" y="-44" width="190" height="88" rx="22" fill="#0b1030" stroke="${GOLD}" stroke-width="4"/><text x="0" y="14" text-anchor="middle" font-size="46" fill="#fff">${kg}</text><text x="0" y="-52" text-anchor="middle" font-size="40">⚖️</text></g>`; }
+function bodyP(t){ return {r: t<S(10)?0:ease((t-S(10))/(T[10].dur*0.8)), l: t<S(11)?0:ease((t-S(11))/(E(12)-S(11)))}; }
+function duo(t,o={}){ const bp=bodyP(t), faceR=t>=S(1)?'fresh':'normal', faceL=t>=S(2)?'tired':'normal';
+  return presenter({x:RX,t,mood:o.mr||faceR,m:1+0.18*bp.r,b:0,shirt:'#e9e4ff',pj:'#e9e4ff',...(o.R||{})})
+       + presenter({x:LX,t:t+0.7,mood:o.ml||faceL,m:1-0.2*bp.l,b:0,shirt:BLUE,pj:BLUE,headRot:t>=S(2)?-7:0,...(o.L||{})}); }
+function heads(t){ // persistent labels
+  let g=`<line x1="395" y1="20" x2="395" y2="860" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-dasharray="10 10"/>`;
+  const a=t-S(1), b=t-S(2);
+  if(a>0) g+=`<g opacity="${clamp(a/0.25)}"><text x="${RX}" y="62" text-anchor="middle" font-size="48" fill="${GOLD}">😴 8.5 ساعة</text></g>`;
+  if(b>0) g+=`<g opacity="${clamp(b/0.25)}"><text x="${LX}" y="62" text-anchor="middle" font-size="48" fill="${BLUE}">🥱 5.5 ساعة</text></g>`;
+  return g; }
 function scene(t){
-  let svg=benefit(t); const L=k=>t-S(k);
-  const at=(i)=>t<S(i+1)||i===T.length-1;
-  // 0: the myth — robot walk, three labels
-  if(at(0)){ ev('scene',0,t,'whoosh'); const lt=L(0), D=T[0].dur;
-    [['بطيء 🐢',0.52],['تقيل 🧱',0.68],['ناشف 🤖',0.84]].forEach(([w,f],k)=>{ const p=(lt-D*f)/0.3; if(p>0) ev('w'+k,1,t,'pop'); svg+=tag(210,190+k*150,w,'#ff4d4d',p); });
-    svg+=P(t,'stiff',{lean:5*Math.sign(Math.sin(t*5)),pose:'hang'}); return svg; }
-  // 1: "كل ده كلام!"
-  if(at(1)){ ev('scene',1,t,'thud'); const lt=L(1), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
-    svg+=`<g transform="translate(${sh} 0)">`+P(t,'judge',{lean:-3})+`</g>`;
-    svg+=stamp(lt-0.03,'كل ده أي كلام!',395,200,'#ff4d4d',72,8.4); return svg; }
-  // 2: what lifting does on the mat
-  if(at(2)){ ev('scene',2,t,'whoosh'); const lt=L(2);
-    svg+=`<g opacity="${clamp(lt/0.3)}" transform="translate(250 330) scale(${back(lt/0.4)})"><text x="0" y="-40" text-anchor="middle" font-size="120">🏋️</text><text x="0" y="40" text-anchor="middle" font-size="60" fill="#ffc83d">+</text><text x="0" y="150" text-anchor="middle" font-size="120">🥋</text></g>`;
-    svg+=P(t,'calm2',{target:[300,330],pointP:(lt-0.4)/0.4}); return svg; }
-  // 3: benefit 1 — explosive, faster, stronger
-  if(at(3)){ ev('scene',3,t,'ding'); const lt=L(3), D=T[3].dur;
-    svg+=bigNum(1,200,250,lt);
-    for(let k=0;k<3;k++){ const ph=(lt*1.6+k/3)%1; svg+=`<text x="${200+Math.cos(k*2.1)*(90+ph*120)}" y="${250+Math.sin(k*2.1)*(90+ph*120)}" text-anchor="middle" font-size="${60+40*(1-ph)}" opacity="${clamp(lt/0.4)*(1-ph)}">⚡</text>`; }
-    svg+=tag(200,500,'أسرع ⚡','#ffc83d',(lt-D*0.55)/0.3)+tag(200,640,'أقوى 💪','#ffc83d',(lt-D*0.75)/0.3);
-    if(lt>D*0.55) ev('t3a',1,t,'pop'); if(lt>D*0.75) ev('t3b',1,t,'pop');
-    svg+=P(t,'proud',{target:[200,250],pointP:(lt-0.3)/0.4}); return svg; }
-  // 4: the study — heavy lifting for 4 weeks
+  let svg=heads(t); const L=k=>t-S(k); const at=(i)=>t<S(i+1)||i===T.length-1;
+  // 0: same diet
+  if(at(0)){ ev('scene',0,t,'whoosh'); const lt=L(0);
+    svg+=plateIcon(LX,200,0.7*back(lt/0.35)+0.001)+plateIcon(RX,200,0.7*back((lt-0.15)/0.35)+0.001);
+    svg+=`<text x="395" y="215" text-anchor="middle" font-size="80" fill="#fff" opacity="${clamp((lt-0.4)/0.2)}">=</text>`;
+    return svg+duo(t); }
+  // 1-2: 8.5h vs 5.5h
+  if(at(1)||at(2)){ const two=t>=S(2); ev('scene',two?2:1,t,'pop');
+    const a=L(1); svg+=`<g transform="translate(${RX} 200) scale(${back(a/0.35)})" opacity="${clamp(a/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">🛏️</text><text x="70" y="-70" font-size="60">🌙</text></g>`;
+    if(two){ const b=L(2); svg+=`<g transform="translate(${LX} 200) scale(${back(b/0.35)})" opacity="${clamp(b/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="110">📱</text><text x="0" y="-80" text-anchor="middle" font-size="40" fill="#ff8a8a">2:30 AM</text></g>`; }
+    return svg+duo(t); }
+  // 3: who lost more fat?
+  if(at(3)){ ev('scene',3,t,'whoosh'); const lt=L(3);
+    svg+=`<text x="395" y="${230+8*Math.sin(t*6)}" text-anchor="middle" font-size="${170*back(lt/0.35)}" fill="${GOLD}" opacity="${clamp(lt/0.1)}">?</text>`;
+    return svg+duo(t); }
+  // 4: same calories = same result?
   if(at(4)){ ev('scene',4,t,'whoosh'); const lt=L(4);
-    const r=reps(lt,{n:5,ecc:.35,con:.4,start:.3}); ev('c4',r.done,t,'tick');
-    svg+=lifter({...MAIN,h:r.h,t,mood:'strain',plateR:66,plateColor:'#ffc83d'});
-    svg+=pill(395,170,'🧪 4 أسابيع حديد','#0d0f13','#ffc83d',(lt-0.2)/0.35,400);
-    svg+=src('J Strength Cond Res 2018',lt); return svg; }
-  // 5-6: strength + power went up vs BJJ only flat
-  if(at(5)||at(6)){ const six=t>=S(6); ev('scene',six?6:5,t,six?'pop':'whoosh'); const l=L(5);
-    const a=0.88*ease((l-0.2)/1.6), b=0.3*ease((l-0.2)/0.8);
-    svg+=meter(150,690,a,'#ffc83d','حديد + BJJ',a>0.8?1:0)+meter(370,690,six?b:0,'#8a8f98','BJJ بس');
-    if(six){ const r=L(6); svg+=`<text x="370" y="${200+6*Math.sin(t*6)}" text-anchor="middle" font-size="90" opacity="${clamp((r-0.6)/0.3)}">🤷</text>`; if(r>0.6) ev('shrug',1,t,'pop'); }
-    svg+=src('J Strength Cond Res 2018');
-    svg+=P(t,six?'awkward':'shock',{target:six?[370,520]:[150,300],pointP:six?(L(6)-0.2)/0.3:(l-0.6)/0.3}); return svg; }
-  // 7-8: benefit 2 — technique matters, but winners are stronger with a better grip
-  if(at(7)||at(8)){ const eight=t>=S(8); ev('scene',eight?8:7,t,eight?'pop':'ding'); const l=L(7);
-    svg+=bigNum(2,200,250,l);
-    svg+=tag(200,450,'التكنيك ✓','#7dd3fc',(l-0.6)/0.3);
-    if(eight){ const r=L(8), D=T[8].dur; ev('m8',r>D*0.3?1:0,t,'ding');
-      svg+=`<text x="200" y="${640}" text-anchor="middle" font-size="${120*back((r-D*0.3)/0.4)}" opacity="${clamp((r-D*0.3)/0.1)}">🥇</text>`;
-      svg+=tag(200,770,'قوة + قبضة ✊','#ffc83d',(r-D*0.6)/0.3); if(r>D*0.6) ev('t8',1,t,'pop');
-      svg+=src('Sports Med Open 2017 · review',r); }
-    svg+=P(t,eight?'proud':'calm2',{target:eight?[200,620]:[200,450],pointP:eight?(L(8)-0.4)/0.3:(l-0.8)/0.3}); return svg; }
-  // 9: benefit 3 — grip is built with isometrics
-  if(at(9)){ ev('scene',9,t,'ding'); const lt=L(9), D=T[9].dur;
-    svg+=bigNum(3,200,250,lt);
-    svg+=`<text x="200" y="${560+4*Math.sin(t*30)*clamp((lt-0.8)/0.3)}" text-anchor="middle" font-size="${150*back((lt-0.7)/0.4)}" opacity="${clamp((lt-0.7)/0.1)}">✊</text>`;
-    svg+=tag(230,730,'ثبات = أيزومتريك','#ffc83d',(lt-D*0.55)/0.3); if(lt>D*0.55) ev('t9',1,t,'pop');
-    svg+=P(t,'fighter',{target:[200,540],pointP:(lt-1)/0.3}); return svg; }
-  // 10: dead hang on a bar, hold timer
-  if(at(10)){ ev('scene',10,t,'whoosh'); const lt=L(10), up=ease(lt/0.35);
-    const x=395, by=PFEET-620*PS+12*PS-70*up;
-    svg+=`<line x1="${x-200}" y1="${by-12}" x2="${x+200}" y2="${by-12}" stroke="#9aa0a8" stroke-width="16" stroke-linecap="round"/><line x1="${x-200}" y1="${by-12}" x2="${x-200}" y2="860" stroke="#3a3f4b" stroke-width="12"/><line x1="${x+200}" y1="${by-12}" x2="${x+200}" y2="860" stroke="#3a3f4b" stroke-width="12"/>`;
-    const sec=Math.floor(lt*8); ev('hold',sec,t,'tick');
-    svg+=`<text x="200" y="230" text-anchor="middle" font-size="110" fill="#fff">0:${String(Math.min(59,sec*2)).padStart(2,'0')}</text>`;
-    svg+=presenter({x,t,mood:'fighter',pose:'bar',dy:-70*up,walk:0}); return svg; }
-  // 11: farmer carry walk + plate pinch chip
-  if(at(11)){ ev('scene',11,t,'whoosh'); const lt=L(11), D=T[11].dur;
-    const x=lerp(180,610,clamp(lt/(D*0.75)));
-    svg+=tag(230,240,'فارمر كاري 🚶','#ffc83d',(lt-0.3)/0.3);
-    if(lt>D*0.72){ ev('pp',1,t,'pop'); svg+=tag(230,380,'بليت بينش 🤏','#7dd3fc',(lt-D*0.72)/0.3); }
-    svg+=presenter({x,t,mood:'fighter',walk:lt<D*0.75?1:0,carry:1}); return svg; }
-  // 12-13: benefit 4 — "stiff"? 11 studies: lifting = stretching for flexibility
-  if(at(12)||at(13)){ const th=t>=S(13); ev('scene',th?13:12,t,th?'pop':'ding'); const l=L(12);
-    svg+=bigNum(4,200,250,l);
-    if(!th) svg+=tag(200,460,'ناشف؟ 🤖','#ff4d4d',(l-0.6)/0.3);
-    if(th){ const r=L(13), D=T[13].dur, n=Math.round(11*ease(r/0.8)); ev('n13',n,t,'tick');
-      svg+=`<text x="200" y="${500}" text-anchor="middle" font-size="120" fill="#ffc83d">${n}</text><text x="200" y="560" text-anchor="middle" font-size="40" fill="#c9ced6">دراسة</text>`;
-      const p=(r-D*0.45)/0.35; if(p>0) ev('eq',1,t,'ding');
-      svg+=`<g transform="translate(200 700) scale(${back(p)})" opacity="${clamp(p*4)}"><text x="-95" y="30" text-anchor="middle" font-size="96">🧘</text><text x="0" y="22" text-anchor="middle" font-size="80" fill="#fff">=</text><text x="95" y="30" text-anchor="middle" font-size="96">🏋️</text></g>`;
-      svg+=src('Healthcare 2021 · meta-analysis',r); }
-    svg+=P(t,th?'happy':'stiff',th?{}:{lean:5*Math.sign(Math.sin(t*5))}); return svg; }
-  // 14: the gi transformation — "the iron won't slow you down on the mat"
-  if(at(14)){ ev('scene',14,t,'whoosh'); const lt=L(14);
-    if(lt>0.18) ev('gi',1,t,'ding');
-    svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity="${0.45*clamp(lt/0.4)}"/>`;
-    svg+=P(t,'fighter',{});
-    svg+=`<rect x="0" y="0" width="790" height="860" fill="#fff" opacity="${clamp(1-Math.abs(lt-0.18)/0.18)*0.9}"/>`;
-    for(let k=0;k<6;k++){ const a=k/6*6.28+lt, r=180+lt*60; svg+=`<text x="${395+Math.cos(a)*r}" y="${520+Math.sin(a)*r*0.8}" text-anchor="middle" font-size="44" opacity="${clamp((lt-0.2)*3)*clamp(1.6-lt)}">✨</text>`; }
-    svg+=pill(395,150,'على الماتّ 🥋','#0d0f13','#ffc83d',(lt-0.5)/0.35,380); return svg; }
-  // 15: twice a week, heavy and short
+    svg+=tag(395,200,'نفس السعرات = نفس النتيجة؟','#fff',(lt-0.1)/0.3,40);
+    return svg+duo(t,{mr:'meh',ml:'meh'}); }
+  // 5: wrong!
+  if(at(5)){ ev('scene',5,t,'thud'); const lt=L(5), sh=clamp(1-lt/0.5)*10*Math.sin(lt*60);
+    return svg+`<g transform="translate(${sh} 0)">`+duo(t,{mr:'judge',ml:'judge'})+`</g>`+stamp(lt-0.03,'غلط!',395,210,'#ff4d4d',110); }
+  // 6: the 2010 study
+  if(at(6)){ ev('scene',6,t,'whoosh'); const lt=L(6);
+    svg+=pill(395,200,'🧪 دراسة 2010','#0b1030',GOLD,(lt-0.15)/0.35,360);
+    return svg+src('Annals of Internal Medicine 2010',lt)+duo(t); }
+  // 7: same diet for two weeks, two sleep conditions — 14 nights fill up
+  if(at(7)){ ev('scene',7,t,'whoosh'); const lt=L(7), D=T[7].dur, n=Math.min(14,Math.floor(14*lt/(D*0.85)));
+    ev('n7',n,t,'tick');
+    for(const [cx,col,ic] of [[RX,GOLD,'😴'],[LX,BLUE,'🥱']]) for(let k=0;k<14;k++){ const x=cx-120+(k%7)*40, y=150+Math.floor(k/7)*46, on=k<n;
+      svg+=`<rect x="${x-17}" y="${y-19}" width="34" height="38" rx="8" fill="${on?col:'none'}" stroke="${on?col:'#2c3768'}" stroke-width="3"/>`; }
+    svg+=`<text x="395" y="${290}" text-anchor="middle" font-size="36" fill="#fff" opacity="${clamp(lt/0.3)}">أسبوعين 🗓️</text>`;
+    return svg+src('Annals of Internal Medicine 2010')+duo(t); }
+  // 8: scale dropped about the same
+  if(at(8)){ ev('scene',8,t,'pop'); const lt=L(8), kg=(3*ease((lt-0.3)/1.4)).toFixed(1);
+    ev('kg8',Math.floor(kg*2),t,'tick');
+    svg+=scaleBox(RX,220,`-${kg} kg`,lt/0.35)+scaleBox(LX,220,`-${kg} kg`,(lt-0.1)/0.35);
+    return svg+src('Annals of Internal Medicine 2010')+duo(t); }
+  // 9: but lost from what?
+  if(at(9)){ ev('scene',9,t,'whoosh'); const lt=L(9);
+    svg+=scaleBox(RX,220,'-3 kg',1)+scaleBox(LX,220,'-3 kg',1);
+    svg+=`<text x="395" y="${235+8*Math.sin(t*6)}" text-anchor="middle" font-size="${120*back((lt-0.6)/0.35)}" fill="${GOLD}" opacity="${clamp((lt-0.6)/0.1)}">?</text>`;
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:'skeptic',ml:'skeptic'}); }
+  // 10-12: composition bars; bodies change
+  if(at(10)||at(11)||at(12)){ const k=t>=S(12)?12:t>=S(11)?11:10; ev('scene',k,t,k===10?'ding':'pop');
+    svg+=bars(RX,130,1.4,1.5,L(10)/0.8);
+    if(k>=11) svg+=bars(LX,130,0.6,2.4,L(11)/0.9);
+    if(k===10 && L(10)>T[10].dur*0.6){ ev('f10',1,t,'ding'); svg+=tag(RX,280,'نص الوزن دهون 🔥',GOLD,(L(10)-T[10].dur*0.6)/0.3,34); }
+    if(k===11) svg+=tag(LX,280,'دهون ÷ 2',FAT,(L(11)-T[11].dur*0.55)/0.3,34);
+    if(k===12){ ev('p60',1,t,'thud'); svg+=tag(LX,285,'عضل +60% 😩','#ff8a8a',L(12)/0.3,36); }
+    if(k>=11) svg+=`<g opacity=".55">${tag(RX,280,'نص الوزن دهون 🔥',GOLD,1,34)}</g>`;
+    return svg+src('Annals of Internal Medicine 2010')+duo(t,{mr:k===10?'proud':'fresh',ml:k===12?'shock':'tired'}); }
+  // 13: short sleep burns muscle, keeps fat
+  if(at(13)){ ev('scene',13,t,'whoosh'); const lt=L(13);
+    svg+=tag(LX,170,'💪 ↓',MUS,(lt-0.2)/0.3,50)+tag(LX,290,'🧈 ↑',FAT,(lt-T[13].dur*0.55)/0.3,50);
+    svg+=tag(RX,170,'💪 ✓',GOLD,(lt-0.2)/0.3,50)+tag(RX,290,'🔥 دهون',GOLD,(lt-T[13].dur*0.55)/0.3,44);
+    return svg+duo(t,{ml:'tired'}); }
+  // 14: and they were hungrier — food floats to the short-sleep side
+  if(at(14)){ ev('scene',14,t,'pop'); const lt=L(14);
+    ['🍕','🍩','🍔'].forEach((f,k)=>{ const p=ease((lt-0.2-k*0.25)/0.6); svg+=`<text x="${lerp(395,LX-90+k*90,p)}" y="${lerp(120,230,p)}" text-anchor="middle" font-size="${60+30*p}" opacity="${clamp((lt-0.2-k*0.25)*4)}">${f}</text>`; });
+    return svg+duo(t,{ml:'crave'}); }
+  // 15: sleep is part of the diet
   if(at(15)){ ev('scene',15,t,'whoosh'); const lt=L(15), D=T[15].dur;
-    svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity=".45"/>`;
-    const days=['س','ح','ن','ث','ر','خ','ج'], on=[1,4];
-    days.forEach((d,k)=>{ const x=710-k*105, y=200, isOn=on.includes(k), p=(lt-0.3-k*0.06)/0.3, lit=isOn&&lt>0.9+on.indexOf(k)*0.35;
-      if(lit) ev('d'+k,1,t,'pop');
-      svg+=`<g transform="translate(${x} ${y}) scale(${back(p)*(lit?1.08:1)})" opacity="${clamp(p*4)}"><rect x="-44" y="-50" width="88" height="100" rx="18" fill="${lit?'#ffc83d':'#1a1d24'}" stroke="#3a3f4b" stroke-width="3"/><text x="0" y="${lit?-8:8}" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="${lit?'#0d0f13':'#8a8f98'}">${d}</text>${lit?'<text x="0" y="30" text-anchor="middle" font-size="30">🏋️</text>':''}</g>`; });
-    svg+=tag(220,400,'تقيل 💪','#ffc83d',(lt-D*0.4)/0.3)+tag(220,530,'قصير ⏱️','#ffc83d',(lt-D*0.55)/0.3);
-    if(lt>D*0.4) ev('t15a',1,t,'pop'); if(lt>D*0.55) ev('t15b',1,t,'pop');
-    svg+=P(t,'calm2',{target:[220,200],pointP:(lt-0.6)/0.4}); return svg; }
-  // 16: CTA
-  ev('scene',16,t,'whoosh'); const lt=L(16), D=T[16].dur;
-  svg+=`<rect x="0" y="790" width="790" height="70" fill="#ffc83d" fill-opacity=".35" opacity=".45"/>`;
-  const bs=[['أيوه 💪',170,170,1],['لأ 😅',620,150,-1],['هبدأ 🔥',190,330,1]];
-  bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.45)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=bubble(b[1],b[2],b[0],p,b[3]); });
-  svg+=`<text x="120" y="${760+12*Math.sin(t*8)}" text-anchor="middle" font-size="90">👇</text>`;
+    const it=[['🥗',0.1],['+',0.3],['🏋️',0.45],['+',0.65],['😴',0.8]];
+    svg+=`<text x="395" y="140" text-anchor="middle" font-size="44" fill="#fff" opacity="${clamp(lt/0.3)}">الدايت =</text>`;
+    it.forEach(([e,f],k)=>{ const p=(lt-D*f*0.8)/0.3; if(p>0&&e!=='+') ev('d15'+k,1,t,'pop'); svg+=`<text x="${235+k*80}" y="240" text-anchor="middle" font-size="${e==='+'?54:80}" fill="#fff" transform="translate(0 0)" opacity="${clamp(p*4)}">${e}</text>`; });
+    return svg+duo(t); }
+  // 16: at least 7 hours
+  if(at(16)){ ev('scene',16,t,'ding'); const lt=L(16);
+    svg+=`<g transform="translate(395 210) scale(${back(lt/0.4)})" opacity="${clamp(lt/0.1)}"><text x="0" y="0" text-anchor="middle" font-size="130" fill="${GOLD}">7+</text><text x="0" y="60" text-anchor="middle" font-size="44" fill="#fff">ساعات نوم 😴</text></g>`;
+    return svg+duo(t,{mr:'happy'}); }
+  // 17-18: same scale, different body
+  if(at(17)||at(18)){ const e8=t>=S(18); ev('scene',e8?18:17,t,e8?'ding':'whoosh'); const l=L(17);
+    svg+=scaleBox(395,190,'-3 kg',l/0.35,1.15);
+    if(e8){ const r=L(18); svg+=tag(RX,310,'حرق دهون 🔥',GOLD,r/0.3,34)+tag(LX,310,'حرق عضل 😩','#ff8a8a',(r-0.15)/0.3,34);
+      svg+=tag(395,790,'بعد أسبوعين بس','#fff',(r-0.4)/0.3,30); }
+    return svg+duo(t,{mr:'proud'}); }
+  // 19-20: CTA
+  ev('scene',19,t,'whoosh'); const lt=L(19), D=E(20)-S(19);
+  const bs=[['8 ساعات 😴',RX,170,-1],['5 ساعات 🥱',LX,150,1],['4 ساعات 💀',LX+20,300,1]];
+  bs.forEach((b,k)=>{ const p=(lt-0.25-k*0.5)/0.35; if(p>0) ev('b'+k,1,t,'pop'); svg+=bubble(b[1],b[2],b[0],p,b[3]); });
+  if(t>=S(20)) svg+=`<text x="${RX+40}" y="${300+10*Math.sin(t*8)}" text-anchor="middle" font-size="80">📩</text>`;
   if(lt>D*0.85){ ev('win',1,t,'ding'); svg+=confetti(lt-D*0.85); }
-  svg+=P(t,'happy', lt>D*0.7 ? {pose:'open'} : {}); return svg;
+  return svg+duo(t,{mr:'happy',ml:'wink'});
 }
 
 function caption(t){
@@ -668,8 +658,8 @@ window.render=function(t){
   { let i=0; for(let k=0;k<T.length;k++) if(t>=T[k].start-0.05) i=k; const n=T[i].n; cap.style.fontSize = (n>11?50:n>8?57:66)+'px'; }
   document.getElementById('night').style.opacity = 0;
   document.getElementById('pbar').style.width=(clamp(t/TOTAL)*100)+'%';
-  const inRed = t>=S(1)&&t<S(2), fadeIn=clamp((t-S(1))/0.15), fadeOut=clamp((S(2)-t)/0.15);
-  document.getElementById('redvig').style.opacity = inRed ? (0.75+0.25*Math.sin((t-S(1))*7))*Math.min(fadeIn,fadeOut) : 0;
+  const inRed = t>=S(5)&&t<S(6), fadeIn=clamp((t-S(5))/0.15), fadeOut=clamp((S(6)-t)/0.15);
+  document.getElementById('redvig').style.opacity = inRed ? (0.75+0.25*Math.sin((t-S(5))*7))*Math.min(fadeIn,fadeOut) : 0;
   const g=.5+.5*Math.sin(t*.8);
   const B = BGS[window.BG||'midnight'];
   document.getElementById('bg').style.background=`radial-gradient(900px 800px at ${30+20*g}% ${32+8*g}%, ${B.glow}, transparent 70%), ${B.floor ? 'repeating-linear-gradient(90deg, transparent 0 179px, rgba(255,255,255,.035) 179px 181px) 0 1100px / 100% 820px no-repeat, ' : ''}${B.base}`;

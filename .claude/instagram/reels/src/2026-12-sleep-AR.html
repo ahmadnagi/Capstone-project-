@@ -516,7 +516,7 @@ function presenter(o){
     if(pose==='yawn' && side===1){ H=[224,160]; front.push(1); }
     if(pose==='stretch'){ H=[210+side*78, -120+6*Math.sin(t*2+side)]; }
     if(pose==='flex'){ H=[210+side*168, 118+4*Math.sin(t*3)]; }
-    if(pose==='shrug'){ H=[210+side*178, 248]; }
+    if(pose==='shrug'){ H=[210+side*196, 322+3*Math.sin(t*3)]; }
     if(pose==='phone' && side===1){ H=[262,268]; front.push(1); }
     if(pose==='eat'){ if(side===1){ const u=(Math.sin(t*4)+1)/2; H=[lerp(286,236,u), lerp(340,182,u)]; front.push(1); } else H=[150,372]; }
     if(pose==='clip'){ H= side===1 ? [262,372] : [158,380]; }
@@ -525,7 +525,7 @@ function presenter(o){
     if(pose==='drink' && side===1){ const u=ease(o.lift??1); H=[lerp(210+side*122,372,u), lerp(472,300,u)]; hold=H; }
     if(tgt && side===pside){ const dx=tgt[0]-S[0], dy=tgt[1]-S[1], d=Math.hypot(dx,dy)||1, r=Math.min(226,d-40);
       const P=[S[0]+dx/d*r, S[1]+dy/d*r]; H=[lerp(H[0],P[0],pp), lerp(H[1],P[1],pp)]; fing=[dx/d,dy/d]; headTilt=clamp(dx/d*8,-8,8)*pp; }
-    const DOWN=['tummy','phone','eat','clip','yawn'].includes(pose)&&!(pose==='yawn'&&side!==1)&&!(pose==='phone'&&side!==1)&&!tgt; let E=armIK(S,H,120,118,DOWN?'down':side); if(DOWN){ const Eh=[S[0]+side*10*m, S[1]+112]; const dd=Math.hypot(H[0]-Eh[0],H[1]-Eh[1]); if(dd<=118) E=Eh; else if(dd<200){ const u=(dd-118)/82; E=[lerp(Eh[0],E[0],u),lerp(Eh[1],E[1],u)]; } }
+    const DOWN=['tummy','phone','eat','clip','yawn','shrug'].includes(pose)&&!(pose==='yawn'&&side!==1)&&!(pose==='phone'&&side!==1)&&!tgt; let E=armIK(S,H,120,118,DOWN?'down':side); if(DOWN){ const Eh=[S[0]+side*(pose==='shrug'?24:10)*m, S[1]+(pose==='shrug'?104:112)]; const dd=Math.hypot(H[0]-Eh[0],H[1]-Eh[1]); if(dd<=118) E=Eh; else if(dd<200){ const u=(dd-118)/82; E=[lerp(Eh[0],E[0],u),lerp(Eh[1],E[1],u)]; } }
     if(gi){ const W=[lerp(E[0],H[0],0.72),lerp(E[1],H[1],0.72)];
       g+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${skin}" stroke-width="28" stroke-linecap="round"/>`;
       g+=`<line x1="${S[0]}" y1="${S[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${GI}" stroke-width="44" stroke-linecap="round"/><circle cx="${S[0]}" cy="${S[1]}" r="27" fill="${GI}"/>`;

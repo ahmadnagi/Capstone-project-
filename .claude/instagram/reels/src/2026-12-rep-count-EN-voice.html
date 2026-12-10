@@ -379,23 +379,34 @@ function cta(t){ let svg='';
     svg+=`<g transform="translate(395 40) scale(${p})" opacity="${clamp(lt/.1)}"><rect x="-300" y="-70" width="600" height="140" rx="40" fill="#fff"/><path d="M-60 66 L-100 120 L-10 66 Z" fill="#fff"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="58" fill="#0d0f13">💬 How many reps?</text></g>`;
     [6,10,15,20].forEach((n,j)=>{ const q=back((lt-0.5-j*0.18)/.3); if(q>0) ev('ch'+j,1,t,'pop'); svg+=`<g opacity="${clamp((lt-0.5-j*0.18)/.1)}" transform="translate(${142+j*168} 215) scale(${0.62*q})">${chip(0,0,n,false)}</g>`; });
     return svg; }
-  ev('scene',11,t,'ding'); const lt=t-S(14);
+  ev('scene',11,t,'whoosh'); const lt=t-S(14);
+  // real quiz screens inside a phone; finger taps the answer, then continue, then slides
+  const SW=390, SH=729, X0=395-SW/2, Y0=92, k=SW/1080, per=1.55, s0=0.4;
+  const taps=[[[795,1297],[718,1813]],[[537,812],[718,1911]],[[537,859],[718,1911]],[[802,760],[718,1911]]];
   const pc=back(lt/.45);
-  // phone with the 4-question quiz
-  svg+=`<g transform="translate(395 360) scale(${pc})" opacity="${clamp(lt/.12)}">
-    <rect x="-170" y="-300" width="340" height="600" rx="46" fill="#0d0f13" stroke="#c6ff3d" stroke-width="10"/>
-    <rect x="-40" y="-282" width="80" height="14" rx="7" fill="#2a2e37"/>
-    <text x="0" y="-210" text-anchor="middle" font-size="40" fill="#fff">HUSL</text>
-    <text x="0" y="-172" text-anchor="middle" font-size="22" fill="#8a8f98" letter-spacing="3">FIND YOUR PROGRAM</text>`;
-  for(let j=0;j<4;j++){ const on=lt>0.6+j*0.45; if(on) ev('q'+j,1,t,'tick'); const y=-110+j*90;
-    svg+=`<rect x="-130" y="${y-34}" width="260" height="68" rx="18" fill="${on?'#c6ff3d':'#1a1d24'}"/><text x="-90" y="${y+12}" text-anchor="middle" font-size="34" fill="${on?'#0d0f13':'#8a8f98'}">${on?'✓':j+1}</text><rect x="-55" y="${y-8}" width="${150-j*14}" height="16" rx="8" fill="${on?'#0d0f13':'#3a3f4b'}" opacity=".55"/>`; }
-  const done=lt>0.6+4*0.45;
-  if(done){ ev('prog',1,t,'ding'); const q=back((lt-2.4)/.35); svg+=`<g transform="translate(0 ${-110+4*90}) scale(${q})"><rect x="-150" y="-40" width="300" height="80" rx="40" fill="#fff"/><text x="0" y="12" text-anchor="middle" font-size="34" fill="#0d0f13">🎯 Your program</text></g>`; }
+  svg+=`<defs><clipPath id="scr"><rect x="${X0}" y="${Y0}" width="${SW}" height="${SH}" rx="30"/></clipPath></defs>`;
+  svg+=`<g transform="translate(395 456) scale(${pc}) translate(-395 -456)" opacity="${clamp(lt/.12)}">`;
+  svg+=`<rect x="${X0-14}" y="${Y0-24}" width="${SW+28}" height="${SH+48}" rx="46" fill="#0d0f13" stroke="#c9a227" stroke-width="6"/>`;
+  svg+=`<g clip-path="url(#scr)"><rect x="${X0}" y="${Y0}" width="${SW}" height="${SH}" fill="#f3f1ec"/>`;
+  const u=Math.max(0,lt-s0), idx=Math.min(3,Math.floor(u/per)), ph=u-idx*per;
+  const slide= idx<3 ? ease(clamp((ph-1.25)/0.28)) : 0;
+  svg+=`<image href="quiz/q${idx+1}.jpg" x="${X0-slide*SW}" y="${Y0}" width="${SW}" height="${SH}"/>`;
+  if(idx<3 && slide>0) svg+=`<image href="quiz/q${idx+2}.jpg" x="${X0+SW-slide*SW}" y="${Y0}" width="${SW}" height="${SH}"/>`;
   svg+=`</g>`;
-  // link in bio, arrow pointing up
+  // finger tap
+  const tp = ph<0.95 ? taps[idx][0] : taps[idx][1], tt = ph<0.95 ? ph-0.45 : ph-1.0;
+  if(lt>s0 && slide===0 && tt>-0.3 && tt<0.45){ const fx=X0+tp[0]*k, fy=Y0+tp[1]*k, press=tt>0&&tt<0.18;
+    if(tt>0 && tt<0.05) ev('tap'+idx+(ph<0.95?'a':'b'),1,t,'tick');
+    svg+=`<circle cx="${fx}" cy="${fy}" r="${press?22:30}" fill="#fff" fill-opacity="${press?0.55:0.3}" stroke="#fff" stroke-width="3"/>`;
+    if(tt>0) svg+=`<circle cx="${fx}" cy="${fy}" r="${22+60*clamp(tt/0.4)}" fill="none" stroke="#c9a227" stroke-width="5" opacity="${1-clamp(tt/0.4)}"/>`; }
+  svg+=`</g>`;
+  // result
+  const rt=lt-(s0+3*per+1.3);
+  if(rt>0){ ev('prog',1,t,'ding'); const q=back(rt/.35);
+    if(rt>0.3) svg+=confetti(rt-0.3);
+    svg+=`<g transform="translate(395 470) scale(${q})"><rect x="-250" y="-70" width="500" height="140" rx="36" fill="#c9a227"/><text x="0" y="-8" text-anchor="middle" font-size="46" fill="#0d0f13">🎯 Your program</text><text x="0" y="40" text-anchor="middle" font-size="30" fill="#0d0f13">is ready</text></g>`; }
   const a=clamp((lt-0.3)/.3), bob=10*Math.sin(t*6);
-  svg+=`<g opacity="${a}"><text x="395" y="${-10+bob}" text-anchor="middle" font-size="64" fill="#c6ff3d">👆 Link in bio</text></g>`;
-  if(done && lt>3.4) svg+=confetti(lt-3.4);
+  svg+=`<text x="395" y="${28+bob}" text-anchor="middle" font-size="56" fill="#c6ff3d" opacity="${a}">👆 Link in bio</text>`;
   return svg; }
 
 const MAIN={x:395-260*1.38,y:215,s:1.38};

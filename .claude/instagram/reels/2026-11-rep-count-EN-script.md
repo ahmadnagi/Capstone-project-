@@ -21,8 +21,9 @@ Record each line on its own, with a 1–2 second pause between lines. Talk like 
 | 12 | مش لازم 8 لـ12. | It doesn't have to be 8 to 12. |
 | 13 | بس لازم آخر عدتين هما اللي يكونوا صعبين. وهو ده اللي بيفرق. | But the last 2 reps have to be hard. That's what makes the difference. |
 
-Optional closing line (good for English viewers who don't know you yet):
+Closing lines:
 | 14 | – | Comment below: how many reps do you do per set? |
+| 15 | – | And if you want a program that actually fits you, hit the link in my bio. 4 quick questions, and you'll know your best program. |
 
 ## Tips
 - Line 1 is the hook: say it like you're calling someone out, with a little smile.

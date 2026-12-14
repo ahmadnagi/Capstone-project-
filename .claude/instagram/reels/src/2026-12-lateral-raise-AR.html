@@ -31,6 +31,7 @@
 <div id="progress" style="display:none"><div id="pbar"></div></div>
 <svg id="stage" viewBox="0 0 790 860" width="790" height="860"></svg>
 <div id="caption"></div>
+<svg id="meter" width="1080" height="80" viewBox="0 0 1080 80" style="position:absolute;left:0;top:1385px;overflow:visible"></svg>
 <div id="brand">COACH NAGI</div>
 <svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#c6ff3d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
@@ -462,7 +463,7 @@ function raiser(o){
 }
 
 // ---------- camera ----------
-const FIG={x:405-210*0.88, y:290, s:0.88};
+const FIG={x:395-210*0.88, y:290, s:0.88};
 const CX=395, CY=500;
 let CAM={z:1,fx:CX,fy:CY,sx:0,sy:0};
 const camP = p => [(p[0]-CAM.fx)*CAM.z+CX+CAM.sx, (p[1]-CAM.fy)*CAM.z+CY+CAM.sy];
@@ -471,7 +472,7 @@ function fig(o){
   for(const k in J) J[k]=camP(J[k]);
   return `<g clip-path="url(#camclip)"><g transform="translate(${CX+CAM.sx} ${CY+CAM.sy}) scale(${CAM.z}) translate(${-CAM.fx} ${-CAM.fy})">${body}</g></g>`;
 }
-const SHO=[405+94*0.88, 290+246*0.88];          // viewer-right shoulder at rest
+const SHO=[395+94*0.88, 290+246*0.88];          // viewer-right shoulder at rest
 // scene of each line
 const SC=[0,1,1,2,3,3,4,5,6,7,8,9,9,9,9,10,11,12];
 const firstLine=k=>SC.indexOf(k);
@@ -480,16 +481,16 @@ const SE=k=>k+1<=12 ? SS(k+1) : TOTAL;
 function camFor(k, lt, i){
   const base={z:1,fx:CX,fy:CY};
   switch(k){
-    case 0: return {z:lerp(1.35,1.0,ease(lt/1.6)), fx:405, fy:470};
-    case 1: return i===1 ? {z:1.3,fx:405,fy:480} : {z:1.08,fx:405,fy:520};
-    case 2: return {z:1.18,fx:405,fy:560};
-    case 3: return i===4 ? {z:1.45,fx:405,fy:440} : {z:1.25,fx:405,fy:470};
-    case 4: return {z:1.75,fx:405,fy:440};
-    case 5: return {z:1.6,fx:405,fy:450};
-    case 6: return {z:lerp(1.0,1.22,lt/2.8),fx:405,fy:480};
-    case 7: return {z:1.0,fx:405,fy:500};
-    case 8: return {z:1.25,fx:SHO[0]-50,fy:SHO[1]+80};
-    case 10: return {z:1.0,fx:405,fy:520};
+    case 0: return {z:lerp(1.15,1.0,ease(lt/1.6)), fx:395, fy:500};
+    case 1: return i===1 ? {z:1.15,fx:395,fy:480} : {z:1.0,fx:395,fy:500};
+    case 2: return {z:1.08,fx:395,fy:520};
+    case 3: return i===4 ? {z:1.2,fx:395,fy:470} : {z:1.1,fx:395,fy:480};
+    case 4: return {z:1.35,fx:395,fy:470};
+    case 5: return {z:1.3,fx:395,fy:470};
+    case 6: return {z:lerp(1.0,1.12,lt/2.8),fx:395,fy:500};
+    case 7: return {z:1.0,fx:395,fy:500};
+    case 8: return {z:1.1,fx:395,fy:500};
+    case 10: return {z:1.0,fx:395,fy:500};
   }
   return base;
 }
@@ -500,9 +501,11 @@ function setCam(t){
   // ease from the previous line's framing over 0.35s
   if(i>0 && lt<0.35){ const pi=i-1, pk=SC[pi], p=camFor(pk, S(i)-SS(pk), pi), u=ease(lt/0.35);
     c={z:lerp(p.z,c.z,u), fx:lerp(p.fx,c.fx,u), fy:lerp(p.fy,c.fy,u)}; }
-  CAM={...c, sx:0, sy:0};
+  CAM=clampCam({...c, sx:0, sy:0});
   return {i,k,lt,ks};
 }
+// keep the head below the top card: head top sits at stage y 243 at rest
+function clampCam(c){ c.fy=Math.min(c.fy, 243+335/c.z); return c; }
 function shake(a,t){ CAM.sx+=a*Math.sin(t*73); CAM.sy+=a*Math.cos(t*61); }
 
 // ---------- gains meter ----------
@@ -514,17 +517,15 @@ function gains(t,k,ks){
   return {v:lerp(f[0],f[1],u), dir: Math.sign(f[1]-f[0])*(u<1?1:0)};
 }
 function meter(t,k,ks){
-  const {v,dir}=gains(t,k,ks), x=22, y0=250, H=470, W=46, f=clamp(v/100);
-  const col = dir<0 ? '#ff4d4d' : v>=99.5 ? '#c6ff3d' : dir>0 ? '#c6ff3d' : (k<=4||k===7 ? '#ff4d4d' : '#c6ff3d');
+  const {v,dir}=gains(t,k,ks), x0=310, W=440, y=40, Hh=24, f=clamp(v/100);
+  const full=v>=99.5;
+  const col = dir<0 ? '#ff4d4d' : full ? '#c6ff3d' : dir>0 ? '#c6ff3d' : (k<=4||k===7 ? '#ff4d4d' : '#c6ff3d');
   const jit = dir<0 ? 3*Math.sin(t*60) : 0, a=clamp((t-0.4)/0.3);
-  const full = v>=99.5;
-  let s=`<g opacity="${a}" transform="translate(${jit} 0)"><rect x="${x-14}" y="${y0-70}" width="${W+28}" height="${H+130}" rx="30" fill="rgba(13,15,19,.72)"/>`;
-  s+=`<text x="${x+W/2}" y="${y0-22}" text-anchor="middle" font-size="44">💪</text>`;
-  s+=`<rect x="${x}" y="${y0}" width="${W}" height="${H}" rx="23" fill="#14171d" stroke="${full?'#c6ff3d':'#3a3f4b'}" stroke-width="5" ${full?'style="filter:drop-shadow(0 0 16px #c6ff3d)"':''}/>`;
-  s+=`<rect x="${x+7}" y="${y0+7+(H-14)*(1-f)}" width="${W-14}" height="${(H-14)*f}" rx="16" fill="${col}"/>`;
-  s+=`<text x="${x+W/2}" y="${y0+H+44}" text-anchor="middle" font-size="34" fill="${col}">${Math.round(v)}%</text>`;
-  if(dir<0) s+=`<text x="${x+W/2}" y="${y0+H*(1-f)-8}" text-anchor="middle" font-size="30" fill="#ff4d4d">▼</text>`;
-  if(dir>0 && !full) s+=`<text x="${x+W/2}" y="${y0+H*(1-f)-8}" text-anchor="middle" font-size="30" fill="#c6ff3d">▲</text>`;
+  let s=`<g opacity="${a}" transform="translate(${jit} 0)">`;
+  s+=`<text x="${x0-18}" y="${y+2}" text-anchor="end" dominant-baseline="middle" font-size="40">💪</text>`;
+  s+=`<rect x="${x0}" y="${y-Hh/2}" width="${W}" height="${Hh}" rx="${Hh/2}" fill="#1a1d24" stroke="${full?'#c6ff3d':'#3a3f4b'}" stroke-width="4" ${full?'style="filter:drop-shadow(0 0 12px #c6ff3d)"':''}/>`;
+  if(f>0.01) s+=`<rect x="${x0+4}" y="${y-Hh/2+4}" width="${(W-8)*f}" height="${Hh-8}" rx="${(Hh-8)/2}" fill="${col}"/>`;
+  s+=`<text x="${x0+W+18}" y="${y+3}" dominant-baseline="middle" font-size="34" fill="${col}">${Math.round(v)}%${dir<0?' ▼':dir>0&&!full?' ▲':''}</text>`;
   return s+`</g>`;
 }
 
@@ -535,7 +536,7 @@ function card(lt, txt, col='#ff4d4d', y=70, w=560, size=56){
   return `<g transform="translate(395 ${y}) scale(${0.5+0.5*p})" opacity="${clamp(lt/0.1)}"><rect x="${-w/2}" y="-54" width="${w}" height="108" rx="28" fill="${bg}" stroke="${col}" stroke-width="6"/>
     <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="${size}" fill="${col}" direction="rtl">${txt}</text></g>`;
 }
-function badge(lt, n, col='#ff4d4d', x=62, y=70){
+function badge(lt, n, col='#ff4d4d', x=46, y=70){
   const p=back(lt/0.3);
   return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.08)}"><circle r="40" fill="${col}"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#0d0f13">${n}</text></g>`;
 }
@@ -550,10 +551,10 @@ function tag(lt, p, txt, col, tx, ty, w=230){
   return `<g opacity="${a}"><line x1="${p[0]}" y1="${p[1]}" x2="${tx}" y2="${ty}" stroke="${col}" stroke-width="5" stroke-dasharray="8 6"/><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${col}"/>
     <g transform="translate(${tx} ${ty}) scale(${q})"><rect x="${-w/2}" y="-36" width="${w}" height="72" rx="36" fill="${col}"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="#0d0f13" direction="rtl">${txt}</text></g></g>`;
 }
-function xrayTag(a){ return `<g opacity="${a}"><rect x="560" y="170" width="170" height="56" rx="12" fill="rgba(127,211,255,.15)" stroke="#7fd3ff" stroke-width="4"/><text x="645" y="200" text-anchor="middle" dominant-baseline="middle" font-size="32" fill="#7fd3ff">🩻 X-RAY</text></g>`; }
+function xrayTag(a){ return `<g opacity="${a}"><rect x="40" y="170" width="170" height="56" rx="12" fill="rgba(127,211,255,.15)" stroke="#7fd3ff" stroke-width="4"/><text x="125" y="200" text-anchor="middle" dominant-baseline="middle" font-size="32" fill="#7fd3ff">🩻 X-RAY</text></g>`; }
 function checkRow(lt, y, txt){
   const p=back(lt/0.3), a=clamp(lt/0.1);
-  return `<g transform="translate(415 ${y}) scale(${0.6+0.4*p})" opacity="${a}">
+  return `<g transform="translate(395 ${y}) scale(${0.6+0.4*p})" opacity="${a}">
     <rect x="-290" y="-58" width="580" height="116" rx="30" fill="rgba(198,255,61,.12)" stroke="#c6ff3d" stroke-width="5"/>
     <circle cx="220" cy="0" r="36" fill="#c6ff3d"/><path d="M202 0 L216 15 L240 -14" fill="none" stroke="#0d0f13" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="160" y="8" text-anchor="end" dominant-baseline="middle" font-size="58" fill="#fff">${txt}</text></g>`;
@@ -607,7 +608,7 @@ function scene(t){
     const r=cyc(ks,0.7,0.2,0.7,0.2);
     svg+=fig({t,h:r.h,mood:'normal',db:30});
     top+=card(ks,'Lateral Raise','#ffffff',70,500,58);
-    const st=ks-0.9; if(st>0){ ev('stamp',1,t,'thud'); top+=stamp(st,'3 غلطات',405,640,'#ff4d4d',92); }
+    const st=ks-0.9; if(st>0){ ev('stamp',1,t,'thud'); top+=stamp(st,'3 غلطات',395,640,'#ff4d4d',92); }
   }
   else if(k===1){ window.TINT='red';
     if(i===1){ const r=cyc(lt,0.9,0.2,0.6,0.3);   // heavy: grinding, barely gets up
@@ -626,8 +627,8 @@ function scene(t){
     const xa=clamp(ks/0.35); if(ks<0.1) ev('xr1',1,t,'swish');
     svg+=fig({t,h:r.h,dip,mood:'strain',strain:0.6,db:56,dbCol:'#e8483f',xray:{a:xa,delt:'off',trap:'off',legs:'on'}});
     top+=xrayTag(xa);
-    top+=tag(ks-0.5, J.legs, 'الزخم 🚀', '#ff4d4d', 610, 790, 220);
-    top+=tag(ks-wAt(i,6), J.delt, 'كتفك 😴', '#8a96ab', 640, 330, 210);
+    top+=tag(ks-0.5, J.legs, 'الزخم 🚀', '#ff4d4d', 590, 790, 210);
+    top+=tag(ks-wAt(i,6), J.delt, 'كتفك 😴', '#8a96ab', 590, 330, 200);
     top+=card(ks,'❌ الوزن بيطلع، مش كتفك',undefined,70,580,46); top+=badge(ks,'1');
   }
   else if(k===3){ window.TINT='red';
@@ -640,15 +641,15 @@ function scene(t){
     const r=cyc(ks+1.1,0.8,0.35,0.8,0.25), xa=clamp(ks/0.35); if(ks<0.1) ev('xr2',1,t,'swish');
     svg+=fig({t,h:r.h,shrug:r.h,mood:'strain',strain:0.4,db:34,xray:{a:xa,delt:'off',trap:'on'}});
     top+=xrayTag(xa);
-    top+=tag(ks-0.3, J.trap, 'ترابيس 🔥', '#ff4d4d', 215, 250, 230);
-    top+=tag(ks-0.8, J.delt, 'كتفك 😴', '#8a96ab', 640, 700, 210);
+    top+=tag(ks-0.3, J.trap, 'ترابيس 🔥', '#ff4d4d', 170, 330, 220);
+    top+=tag(ks-0.8, J.delt, 'كتفك 😴', '#8a96ab', 590, 700, 200);
     top+=card(ks,'😬 تمرين ترابيس',undefined,70,560); top+=badge(ks,'2');
   }
   else if(k===5){ window.TINT='green'; ev('fix2',1,t,'ding');
     const r=cyc(ks,0.8,0.3,0.9,0.2);
     svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',xray:{a:1,delt:'good',trap:'off'}});
     top+=xrayTag(1);
-    top+=tag(ks-0.15, J.delt, 'كتفك 💪', '#c6ff3d', 640, 700, 210);
+    top+=tag(ks-0.15, J.delt, 'كتفك 💪', '#c6ff3d', 590, 700, 200);
     const a=0.6+0.4*Math.sin(t*8); top+=arrowV(J.trap[0]-40,J.trap[1]-110,1,'#c6ff3d',60,a)+arrowV(2*395+20-J.trap[0]+40,J.trap[1]-110,1,'#c6ff3d',60,a);
     top+=card(ks,'✅ كتف تحت','#c6ff3d');
   }
@@ -666,13 +667,13 @@ function scene(t){
       svg+=fig({t,h:r.h,mood:'meh',db:32,streak:r.ph==='down'?1:r.ph==='bot'?clamp(1-r.u*4):0});
     } else { const rl=ks-RS, u=clamp(rl/1.6);
       ev('replay',1,t,'whoosh');
-      CAM={z:1.4,fx:SHO[0]+40,fy:SHO[1]+10,sx:0,sy:0};
+      CAM=clampCam({z:1.25,fx:395,fy:480,sx:0,sy:0});
       const h=1-u*u;
       svg+=fig({t,h,mood:'meh',db:32,streak:u<1?0.8:0,xray:{a:0.9,delt:'off'}});
       const hp=J.hand, pr=0.75+0.25*Math.sin(t*10);
       top+=`<circle cx="${hp[0]}" cy="${hp[1]}" r="${70}" fill="none" stroke="#ff4d4d" stroke-width="8" opacity="${pr}"/>`;
-      top+=`<g><circle cx="312" cy="810" r="9" fill="#fff" opacity="${Math.sin(t*8)>0?1:0.2}"/><rect x="290" y="780" width="230" height="60" rx="12" fill="#ff4d4d"/><text x="415" y="812" text-anchor="middle" dominant-baseline="middle" font-size="34" fill="#0d0f13">⏪ REPLAY</text></g>`;
-      top+=tag(rl-0.2, J.delt, 'كتفك 😴', '#8a96ab', 600, 300, 210);
+      top+=`<g><circle cx="62" cy="195" r="9" fill="#fff" opacity="${Math.sin(t*8)>0?1:0.2}"/><rect x="40" y="165" width="230" height="60" rx="12" fill="#ff4d4d"/><text x="165" y="197" text-anchor="middle" dominant-baseline="middle" font-size="34" fill="#0d0f13">⏪ REPLAY</text></g>`;
+      top+=tag(rl-0.2, J.delt, 'كتفك 😴', '#8a96ab', 590, 300, 200);
       svg=`<g style="filter:saturate(.6)">${svg}</g>`; }
     top+=card(ks,'❌ سايب الوزن يقع',undefined,70,560); if(ks<RS) top+=badge(ks,'3');
   }
@@ -680,24 +681,24 @@ function scene(t){
     const r=cyc(ks,0.55,0.15,2.0,0.2);
     svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',xray:{a:r.ph==='down'?0.95:0.0,delt:'good'},glow:r.ph==='down'?null:'green'});
     if(r.ph==='down'){ const n=Math.min(3,1+Math.floor(r.u*3)); ev('cnt'+r.n+n,1,t,'tick');
-      top+=`<g transform="translate(610 640)"><circle r="62" fill="rgba(198,255,61,.16)" stroke="#c6ff3d" stroke-width="6"/><text y="8" text-anchor="middle" dominant-baseline="middle" font-size="80" fill="#c6ff3d">${n}</text></g>`; }
+      top+=`<g transform="translate(640 730)"><circle r="56" fill="rgba(198,255,61,.16)" stroke="#c6ff3d" stroke-width="6"/><text y="8" text-anchor="middle" dominant-baseline="middle" font-size="80" fill="#c6ff3d">${n}</text></g>`; }
     top+=card(ks,'✅ نزول 2-3 ثواني','#c6ff3d',70,600);
   }
   else if(k===9){
-    top+=`<text x="405" y="${110}" text-anchor="middle" font-size="64" fill="#c6ff3d" direction="rtl" opacity="${clamp(ks/0.2)}">خدها قاعدة 👇</text>`;
+    top+=`<text x="395" y="${110}" text-anchor="middle" font-size="64" fill="#c6ff3d" direction="rtl" opacity="${clamp(ks/0.2)}">خدها قاعدة 👇</text>`;
     [[12,'وزن خفيف'],[13,'كتف تحت'],[14,'نزول بالراحة']].forEach(([li,tx],n)=>{ const l=t-S(li)+0.05; if(l>0){ ev('chk'+n,1,t,'pop'); top+=checkRow(l,290+n*170,tx); } });
   }
   else if(k===10){ window.TINT='green';
     const r=cyc(ks,0.6,0.25,1.4,0.2);
     svg+=fig({t,h:r.h,mood:'cool',db:30,dbCol:'#c6ff3d',glow:'green'});
     const p=back((ks-0.25)/0.4);
-    if(ks>0.25) top+=`<g transform="translate(405 120) scale(${p})"><text text-anchor="middle" dominant-baseline="middle" font-size="110">💪</text></g>`;
+    if(ks>0.25) top+=`<g transform="translate(395 120) scale(${p})"><text text-anchor="middle" dominant-baseline="middle" font-size="110">💪</text></g>`;
     const {v}=gains(t,k,ks); if(v>=99.5){ ev('full',1,t,'ding'); }
   }
   // meter: full burst on payoff
-  let m=meter(t,k,ks);
-  if(k===10){ const fl=ks-(SE(10)-SS(10))*0.7; if(fl>0) m+=`<g transform="translate(${45-395} ${470-330})">${confetti(fl)}</g>`; }
-  return svg+m+top;
+  window.METER=meter(t,k,ks);
+  if(k===10){ const fl=ks-(SE(10)-SS(10))*0.7; if(fl>0) top+=`<g transform="translate(0 -170)">${confetti(fl)}</g>`; }
+  return svg+top;
 }
 function wAt(i,k){ return T[i].dur*0.85/T[i].n*k; }
 
@@ -715,7 +716,9 @@ const DEFS=`<defs><radialGradient id="vig" cx="50%" cy="50%" r="60%"><stop offse
 let __lg=false;
 window.render=function(t){
   if(!__lg){ const a=document.getElementById('lg1'), b=document.getElementById('lg2'); const w=a.getComputedTextLength()-9; b.setAttribute('textLength', w); __lg=true; }
+  window.METER='';
   document.getElementById('stage').innerHTML = DEFS + scene(t);
+  document.getElementById('meter').innerHTML = window.METER;
   const cap=document.getElementById('caption'); cap.innerHTML = caption(t);
   { let i=0; for(let k=0;k<T.length;k++) if(t>=T[k].start-0.05) i=k; const n=T[i].n; cap.style.fontSize = (n>11?50:n>8?57:66)+'px'; }
   document.getElementById('pbar').style.width=(clamp(t/TOTAL)*100)+'%';

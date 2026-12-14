@@ -368,7 +368,7 @@ function confetti(lt){
 // ---------- event log for sound design ----------
 window.__ev=[]; const __last={};
 const ONCE=new Set(['mus','ok','x5','win']);
-function ev(key,val,t,type){ const fire = __last[key]===undefined ? (ONCE.has(key) && val) : val!==__last[key]; if(fire && type) window.__ev.push({t,type}); __last[key]=val; }
+function ev(key,val,t,type){ const fire = __last[key]===undefined ? !!val : val!==__last[key]; if(fire && type) window.__ev.push({t,type}); __last[key]=val; }
 
 // ---------- scenes ----------
 const MAIN={x:395-260*1.38,y:215,s:1.38};

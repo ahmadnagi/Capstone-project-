@@ -35,7 +35,7 @@
 <svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#c6ff3d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
-const HL = [["غلطات","كتفك"],["أول","غلطة"],[],["كتفك."],["تاني","غلطة:"],[],["يا","برنس،"],["تحت."],["التالتة،"],[],["تتحكم","تانيتين","تلاتة."],["القاعدة:"],["خفيف،"],["تحت،"],["بالراحة."],["كتفك","هيشتغل."],["برنامج","اللينك"],["4","أنسب"]];
+const HL = [["غلطات","كتفك"],["أول","غلطة"],[],["كتفك."],["تاني","غلطة:"],[],["يا","برنس،"],["تحت."],["التالتة،"],[],["تتحكم","تانيتين","تلاتة."],["قاعدة:"],["خفيف،"],["تحت،"],["بالراحة."],["كتفك","هيشتغل."],["برنامج","اللينك"],["4","أنسب"]];
 const RED = [["صغير."],["تقيل،"],["يعافر","ويتهز"],["الوزن","مش"],[],["ودانك."],["ترابيس"],[],["محدش"],["تسيب","يسحب"],[],[],[],[],[],[],[],[]];
 const T = TIMES.map((b,i)=>({s:b.text, start:b.start, dur:b.dur, h:HL[i]||[], r:RED[i]||[], n:b.text.split(/\s+/).length}));
 const TOTAL = window.TOTAL;
@@ -684,7 +684,7 @@ function scene(t){
     top+=card(ks,'✅ نزول 2-3 ثواني','#c6ff3d',70,600);
   }
   else if(k===9){
-    top+=`<text x="405" y="${110}" text-anchor="middle" font-size="64" fill="#c6ff3d" direction="rtl" opacity="${clamp(ks/0.2)}">خد القاعدة 👇</text>`;
+    top+=`<text x="405" y="${110}" text-anchor="middle" font-size="64" fill="#c6ff3d" direction="rtl" opacity="${clamp(ks/0.2)}">خدها قاعدة 👇</text>`;
     [[12,'وزن خفيف'],[13,'كتف تحت'],[14,'نزول بالراحة']].forEach(([li,tx],n)=>{ const l=t-S(li)+0.05; if(l>0){ ev('chk'+n,1,t,'pop'); top+=checkRow(l,290+n*170,tx); } });
   }
   else if(k===10){ window.TINT='green';

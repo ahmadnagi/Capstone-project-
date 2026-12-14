@@ -35,8 +35,8 @@
 <svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#c6ff3d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
-const HL = [["غلطات","كتفك"],["أول","غلطة:"],["الوزن","كتفك."],["تاني","غلطة:"],["تحت."],["تالت","غلطة،"],["مهلك،","تلاتة."],["أخف،","تحت،","بالراحة."],["كتفك"],["برنامج","4","أنسب"]];
-const RED = [["صغير."],["تقيل","وبتهز"],["مش"],["لودنك."],["الترابيس"],["بترمي"],[],[],[],[]];
+const HL = [["غلطات","كتفك"],["أول","غلطة"],[],["كتفك."],["تاني","غلطة:"],[],["يا","برنس،"],["تحت."],["التالتة،"],[],["تتحكم","تانيتين","تلاتة."],["القاعدة:"],["خفيف،"],["تحت،"],["بالراحة."],["كتفك","هيشتغل."],["برنامج","اللينك"],["4","أنسب"]];
+const RED = [["صغير."],["تقيل،"],["يعافر","ويتهز"],["الوزن","مش"],[],["ودانك."],["ترابيس"],[],["محدش"],["تسيب","يسحب"],[],[],[],[],[],[],[],[]];
 const T = TIMES.map((b,i)=>({s:b.text, start:b.start, dur:b.dur, h:HL[i]||[], r:RED[i]||[], n:b.text.split(/\s+/).length}));
 const TOTAL = window.TOTAL;
 const S = i => T[i].start, E = i => T[i].start + T[i].dur;
@@ -374,32 +374,41 @@ function ev(key,val,t,type){ const fire = __last[key]===undefined ? (ONCE.has(ke
 const MAIN={x:395-260*1.38,y:215,s:1.38};
 // ---------- cardio reel: props ----------
 function xMark(x,y,s,p){ const a=s*p; return `<g transform="translate(${x} ${y})" opacity="${clamp(p*3)}"><line x1="${-s}" y1="${-s}" x2="${-s+2*a}" y2="${-s+2*a}" stroke="#ff4d4d" stroke-width="${s*0.22}" stroke-linecap="round"/>${p>0.5?`<line x1="${s}" y1="${-s}" x2="${s-2*(a-s*0.5)*2}" y2="${-s+2*(a-s*0.5)*2}" stroke="#ff4d4d" stroke-width="${s*0.22}" stroke-linecap="round"/>`:''}</g>`; }
-// ---------- lateral raise reel ----------
-// one rep cycle: up, hold at top, down, rest at bottom. h=0 arms down, h=1 arms at shoulder height
+// ---------- lateral raise reel v2: x-ray, gains meter, camera ----------
 function cyc(lt, up, top, down, bot, drop=false){
   const P=up+top+down+bot; let u=((lt%P)+P)%P;
-  if(u<up) return {h:inout(u/up), ph:'up', u:u/up};
-  u-=up; if(u<top) return {h:1, ph:'top', u:u/top};
-  u-=top; if(u<down){ const q=u/down; return {h: drop ? 1-q*q : 1-inout(q), ph:'down', u:q}; }
-  u-=down; return {h:0, ph:'bot', u:u/bot};
+  if(u<up) return {h:inout(u/up), ph:'up', u:u/up, n:Math.floor(lt/P)};
+  u-=up; if(u<top) return {h:1, ph:'top', u:u/top, n:Math.floor(lt/P)};
+  u-=top; if(u<down){ const q=u/down; return {h: drop ? 1-q*q : 1-inout(q), ph:'down', u:q, n:Math.floor(lt/P)}; }
+  u-=down; return {h:0, ph:'bot', u:u/bot, n:Math.floor(lt/P)};
 }
 function plateDB(x,y,r,col){
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="rgba(0,0,0,.4)" stroke-width="5"/>
     <circle cx="${x}" cy="${y}" r="${r*0.62}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="4"/>
     <circle cx="${x}" cy="${y}" r="${r*0.22}" fill="#9aa0a8"/>`;
 }
-// front-facing figure, local box ~420 x 630, feet on y=620 (same frame as curler)
-// o: h (0..1), dip (0..1 knee bend / body drop), shrug (0..1), db radius, dbCol, glow ('red'|'green'|null), trap (0..1 red traps)
+const XC={off:'#5d6b85', on:'#ff4d4d', good:'#c6ff3d'};
+function muscle(shape, state, t){
+  if(!state) return '';
+  const c=XC[state], pulse = state==='off' ? 0.55 : 0.75+0.25*Math.sin(t*10);
+  const glow = state==='off' ? '' : `style="filter:drop-shadow(0 0 14px ${c})"`;
+  return shape.replace('/>',` fill="${c}" opacity="${pulse}" ${glow}/>`);
+}
+let J={};   // joint positions in stage coords from the last raiser() call
+// front-facing figure, local box ~420 x 630, feet on y=620
+// o.xray = {a, delt, trap, legs} with states off|on|good
 function raiser(o){
-  const t=o.t||0, st=clamp(o.strain||0);
+  const t=o.t||0, st=clamp(o.strain||0), X=o.xray, xa=X?clamp(X.a??1):0;
   const skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#9aa1ab', shorts='#262a33';
   const dip=(o.dip||0)*46, sh=clamp(o.shrug||0)*44;
-  const th=clamp(o.h)*Math.PI/2*0.98 + 0.12;           // abduction angle from hanging
+  const th=clamp(o.h)*Math.PI/2*0.98 + 0.12;
+  const toS=(lx,ly)=>[o.x+lx*o.s, o.y+ly*o.s];
   let g=`<g transform="translate(${o.x} ${o.y}) scale(${o.s})" opacity="${o.alpha??1}">`;
   g+=`<ellipse cx="210" cy="622" rx="170" ry="14" fill="rgba(0,0,0,.45)"/>`;
-  // legs bend when dipping: knees pushed out
+  const legs=[];
   for(const side of [-1,1]){
     const hx=210+side*32, hy=420+dip, ax=210+side*40, kx=210+side*(36+dip*0.9), ky=(hy+598)/2;
+    legs.push([hx,hy,kx,ky,ax]);
     g+=`<polyline points="${hx},${hy} ${kx},${ky} ${ax},598" fill="none" stroke="${skin}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
   g+=sneaker(158)+sneaker(262);
@@ -408,68 +417,159 @@ function raiser(o){
   g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#c6ff3d" letter-spacing="1">HUSL</text>`;
   g+=`<path d="M116 232 L304 232 L284 392 L136 392 Z" fill="${shirt}" stroke="${shirt}" stroke-width="22" stroke-linejoin="round"/>`;
   g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#ffffff" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c6ff3d" letter-spacing="1.6">PROGRAMMING</text>`;
-  // traps: grow and redden when shrugging
-  const trapCol = o.trap ? `rgba(255,77,77,${0.35+0.5*o.trap*(0.7+0.3*Math.sin(t*12))})` : skinD;
   g+=`<path d="M150 ${238-sh} Q178 ${200-sh*0.9} 196 ${190-sh*0.5} L224 ${190-sh*0.5} Q242 ${200-sh*0.9} 270 ${238-sh} Z" fill="${shirt}"/>`;
-  if(o.trap) for(const side of [-1,1]) g+=`<path d="M${210+side*20} ${196-sh*0.5} Q${210+side*58} ${200-sh} ${210+side*84} ${232-sh} L${210+side*40} ${236} Z" fill="${trapCol}"/>`;
   g+=photoHead(o.mood||'normal', st, t, 210, 92, 0, 290);
+  const arms=[];
   for(const side of [-1,1]){
-    const shx=210+side*94, shy=246-sh;
-    const L1=118, L2=112, th2=th*0.9+0.1;
+    const shx=210+side*94, shy=246-sh, L1=118, L2=112, th2=th*0.9+0.1;
     const elx=shx+side*L1*Math.sin(th), ely=shy+L1*Math.cos(th);
     const hx=elx+side*L2*Math.sin(th2), hy=ely+L2*Math.cos(th2);
-    // side delt glow
-    if(o.glow){ const c=o.glow==='green'?'#c6ff3d':'#ff4d4d', pulse=0.55+0.35*Math.sin(t*9);
+    arms.push({side,shx,shy,elx,ely,hx,hy});
+    if(o.glow && !X){ const c=o.glow==='green'?'#c6ff3d':'#ff4d4d', pulse=0.55+0.35*Math.sin(t*9);
       g+=`<circle cx="${shx+side*6}" cy="${shy}" r="46" fill="${c}" opacity="${pulse*0.5}" style="filter:blur(8px)"/>`; }
     g+=`<line x1="${shx}" y1="${shy}" x2="${elx}" y2="${ely}" stroke="${skinD}" stroke-width="38" stroke-linecap="round"/>`;
     g+=`<circle cx="${shx}" cy="${shy}" r="27" fill="${shirt}"/>`;
     g+=`<line x1="${elx}" y1="${ely}" x2="${hx}" y2="${hy}" stroke="${skin}" stroke-width="32" stroke-linecap="round"/>`;
     g+=plateDB(hx, hy, o.db||30, o.dbCol||'#7fd3ff');
     g+=`<circle cx="${hx}" cy="${hy}" r="16" fill="${skin}"/>`;
-    // speed streaks on a dropped rep
     if(o.streak) for(let k=0;k<3;k++){ const yy=hy-60-k*38, xx=hx+side*(k-1)*14;
       g+=`<line x1="${xx}" y1="${yy}" x2="${xx}" y2="${yy-50}" stroke="#ff4d4d" stroke-width="7" stroke-linecap="round" opacity="${o.streak*(1-k*0.25)}"/>`; }
   }
+  // ---- x-ray layer: body turns see-through, muscles light up
+  if(X && xa>0){
+    const ink='rgba(8,22,52,.86)', bone='rgba(170,200,255,.35)';
+    let x=`<g opacity="${xa}">`;
+    x+=`<path d="M116 232 L304 232 L284 392 L136 392 Z" fill="${ink}" stroke="${ink}" stroke-width="22" stroke-linejoin="round"/>`;
+    x+=`<path d="M150 ${238-sh} Q178 ${200-sh*0.9} 196 ${190-sh*0.5} L224 ${190-sh*0.5} Q242 ${200-sh*0.9} 270 ${238-sh} Z" fill="${ink}"/>`;
+    for(const a of arms){ x+=`<polyline points="${a.shx},${a.shy} ${a.elx},${a.ely} ${a.hx},${a.hy}" fill="none" stroke="${ink}" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>`;
+      x+=`<polyline points="${a.shx},${a.shy} ${a.elx},${a.ely} ${a.hx},${a.hy}" fill="none" stroke="${bone}" stroke-width="6" stroke-linecap="round"/>`; }
+    for(const l of legs){ x+=`<polyline points="${l[0]},${l[1]-dip} ${l[2]},${l[3]-dip} ${l[4]},${598-dip}" fill="none" stroke="${ink}" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>`; }
+    // spine + collarbones
+    x+=`<line x1="210" y1="${200}" x2="210" y2="380" stroke="${bone}" stroke-width="7" stroke-dasharray="10 6"/>`;
+    x+=`<path d="M${116+10} ${236-sh} L210 214 L${304-10} ${236-sh}" fill="none" stroke="${bone}" stroke-width="6"/>`;
+    // muscles
+    for(const l of legs) x+=muscle(`<ellipse cx="${(l[0]+l[2])/2}" cy="${(l[1]+l[3])/2-dip}" rx="22" ry="46"/>`, X.legs, t);
+    for(const s of [-1,1]) x+=muscle(`<path d="M${210+s*16} ${198-sh*0.5} Q${210+s*56} ${204-sh} ${210+s*86} ${236-sh} L${210+s*40} ${246} Z"/>`, X.trap, t);
+    for(const a of arms){ const ang=Math.atan2(a.ely-a.shy,a.elx-a.shx)*180/Math.PI, cx=a.shx+(a.elx-a.shx)*0.2, cy=a.shy+(a.ely-a.shy)*0.2;
+      x+=muscle(`<ellipse cx="${cx}" cy="${cy}" rx="44" ry="27" transform="rotate(${ang} ${cx} ${cy})"/>`, X.delt, t); }
+    g+=x+`</g>`;
+  }
   g+=`</g>`;
+  const R=arms[1];
+  J={ delt:toS(R.shx+(R.elx-R.shx)*0.2, R.shy+(R.ely-R.shy)*0.2+dip), deltL:toS(arms[0].shx+(arms[0].elx-arms[0].shx)*0.2, arms[0].shy+(arms[0].ely-arms[0].shy)*0.2+dip),
+      trap:toS(210-50, 214-sh+dip), legs:toS((legs[0][0]+legs[0][2])/2, (legs[0][1]+legs[0][3])/2), hand:toS(R.hx, R.hy+dip), handL:toS(arms[0].hx, arms[0].hy+dip) };
   return g+`</g>`;
 }
-const FIG={x:395-210*0.98, y:225, s:0.98};
-function fig(o){ return raiser({...FIG, ...o}); }
-// header card at the top of the stage
-function card(lt, txt, col='#ff4d4d', y=70, w=560, size=58){
+
+// ---------- camera ----------
+const FIG={x:405-210*0.88, y:290, s:0.88};
+const CX=395, CY=500;
+let CAM={z:1,fx:CX,fy:CY,sx:0,sy:0};
+const camP = p => [(p[0]-CAM.fx)*CAM.z+CX+CAM.sx, (p[1]-CAM.fy)*CAM.z+CY+CAM.sy];
+function fig(o){
+  const body = raiser({...FIG, ...o});
+  for(const k in J) J[k]=camP(J[k]);
+  return `<g clip-path="url(#camclip)"><g transform="translate(${CX+CAM.sx} ${CY+CAM.sy}) scale(${CAM.z}) translate(${-CAM.fx} ${-CAM.fy})">${body}</g></g>`;
+}
+const SHO=[405+94*0.88, 290+246*0.88];          // viewer-right shoulder at rest
+// scene of each line
+const SC=[0,1,1,2,3,3,4,5,6,7,8,9,9,9,9,10,11,12];
+const firstLine=k=>SC.indexOf(k);
+const SS=k=>S(firstLine(k));
+const SE=k=>k+1<=12 ? SS(k+1) : TOTAL;
+function camFor(k, lt, i){
+  const base={z:1,fx:CX,fy:CY};
+  switch(k){
+    case 0: return {z:lerp(1.35,1.0,ease(lt/1.6)), fx:405, fy:470};
+    case 1: return i===1 ? {z:1.3,fx:405,fy:480} : {z:1.08,fx:405,fy:520};
+    case 2: return {z:1.18,fx:405,fy:560};
+    case 3: return i===4 ? {z:1.45,fx:405,fy:440} : {z:1.25,fx:405,fy:470};
+    case 4: return {z:1.75,fx:405,fy:440};
+    case 5: return {z:1.6,fx:405,fy:450};
+    case 6: return {z:lerp(1.0,1.22,lt/2.8),fx:405,fy:480};
+    case 7: return {z:1.0,fx:405,fy:500};
+    case 8: return {z:1.25,fx:SHO[0]-50,fy:SHO[1]+80};
+    case 10: return {z:1.0,fx:405,fy:520};
+  }
+  return base;
+}
+function setCam(t){
+  let i=0; for(let k=0;k<T.length;k++) if(t>=T[k].start-0.05) i=k;
+  const k=SC[i], lt=t-S(i), ks=t-SS(k);
+  let c=camFor(k, ks, i);
+  // ease from the previous line's framing over 0.35s
+  if(i>0 && lt<0.35){ const pi=i-1, pk=SC[pi], p=camFor(pk, S(i)-SS(pk), pi), u=ease(lt/0.35);
+    c={z:lerp(p.z,c.z,u), fx:lerp(p.fx,c.fx,u), fy:lerp(p.fy,c.fy,u)}; }
+  CAM={...c, sx:0, sy:0};
+  return {i,k,lt,ks};
+}
+function shake(a,t){ CAM.sx+=a*Math.sin(t*73); CAM.sy+=a*Math.cos(t*61); }
+
+// ---------- gains meter ----------
+const KF={0:[0,25],1:[25,12],2:[12,5],3:[5,5],4:[5,5],5:[5,40],6:[40,40],7:[40,22],8:[22,62],10:[90,100]};
+function gains(t,k,ks){
+  if(k===9){ let v=62; for(const [li,add] of [[12,9],[13,9],[14,10]]) v+=add*ease((t-S(li))/0.4); return {v, dir:t>S(12)?1:0}; }
+  const f=KF[k]; if(!f) return {v:0,dir:0};
+  const dur=Math.max(0.6,(SE(k)-SS(k))*0.7), u=ease(ks/dur);
+  return {v:lerp(f[0],f[1],u), dir: Math.sign(f[1]-f[0])*(u<1?1:0)};
+}
+function meter(t,k,ks){
+  const {v,dir}=gains(t,k,ks), x=22, y0=250, H=470, W=46, f=clamp(v/100);
+  const col = dir<0 ? '#ff4d4d' : v>=99.5 ? '#c6ff3d' : dir>0 ? '#c6ff3d' : (k<=4||k===7 ? '#ff4d4d' : '#c6ff3d');
+  const jit = dir<0 ? 3*Math.sin(t*60) : 0, a=clamp((t-0.4)/0.3);
+  const full = v>=99.5;
+  let s=`<g opacity="${a}" transform="translate(${jit} 0)"><rect x="${x-14}" y="${y0-70}" width="${W+28}" height="${H+130}" rx="30" fill="rgba(13,15,19,.72)"/>`;
+  s+=`<text x="${x+W/2}" y="${y0-22}" text-anchor="middle" font-size="44">💪</text>`;
+  s+=`<rect x="${x}" y="${y0}" width="${W}" height="${H}" rx="23" fill="#14171d" stroke="${full?'#c6ff3d':'#3a3f4b'}" stroke-width="5" ${full?'style="filter:drop-shadow(0 0 16px #c6ff3d)"':''}/>`;
+  s+=`<rect x="${x+7}" y="${y0+7+(H-14)*(1-f)}" width="${W-14}" height="${(H-14)*f}" rx="16" fill="${col}"/>`;
+  s+=`<text x="${x+W/2}" y="${y0+H+44}" text-anchor="middle" font-size="34" fill="${col}">${Math.round(v)}%</text>`;
+  if(dir<0) s+=`<text x="${x+W/2}" y="${y0+H*(1-f)-8}" text-anchor="middle" font-size="30" fill="#ff4d4d">▼</text>`;
+  if(dir>0 && !full) s+=`<text x="${x+W/2}" y="${y0+H*(1-f)-8}" text-anchor="middle" font-size="30" fill="#c6ff3d">▲</text>`;
+  return s+`</g>`;
+}
+
+// ---------- UI ----------
+function card(lt, txt, col='#ff4d4d', y=70, w=560, size=56){
   const p=back(lt/0.35);
-  const bg = col==='#c6ff3d' ? 'rgba(198,255,61,.14)' : 'rgba(255,77,77,.14)';
+  const bg = col==='#c6ff3d' ? 'rgba(198,255,61,.14)' : col==='#ffffff' ? 'rgba(255,255,255,.08)' : 'rgba(255,77,77,.14)';
   return `<g transform="translate(395 ${y}) scale(${0.5+0.5*p})" opacity="${clamp(lt/0.1)}"><rect x="${-w/2}" y="-54" width="${w}" height="108" rx="28" fill="${bg}" stroke="${col}" stroke-width="6"/>
     <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="${size}" fill="${col}" direction="rtl">${txt}</text></g>`;
 }
-function badge(lt, n, col='#ff4d4d', x=88, y=210){
+function badge(lt, n, col='#ff4d4d', x=62, y=70){
   const p=back(lt/0.3);
-  return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.08)}"><circle r="52" fill="${col}"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="64" fill="#0d0f13">${n}</text></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${p})" opacity="${clamp(lt/0.08)}"><circle r="40" fill="${col}"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#0d0f13">${n}</text></g>`;
 }
-function arrowV(x,y,dir,col,len=70,a=1){ // dir -1 up, 1 down
+function arrowV(x,y,dir,col,len=70,a=1){
   const y2=y+dir*len;
   return `<g opacity="${a}"><line x1="${x}" y1="${y}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="12" stroke-linecap="round"/>
     <path d="M${x-22} ${y2-dir*22} L${x} ${y2+dir*6} L${x+22} ${y2-dir*22}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
-function checkRow(lt, y, txt, at){
-  const p=back((lt-at)/0.3), a=clamp((lt-at)/0.1);
-  return `<g transform="translate(395 ${y}) scale(${0.6+0.4*p})" opacity="${a}">
-    <rect x="-300" y="-58" width="600" height="116" rx="30" fill="rgba(198,255,61,.12)" stroke="#c6ff3d" stroke-width="5"/>
-    <circle cx="230" cy="0" r="36" fill="#c6ff3d"/><path d="M212 0 L226 15 L250 -14" fill="none" stroke="#0d0f13" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="170" y="8" text-anchor="end" dominant-baseline="middle" font-size="58" fill="#fff">${txt}</text></g>`;
+// callout tag with a leader line to a point
+function tag(lt, p, txt, col, tx, ty, w=230){
+  const a=clamp(lt/0.2), q=back(lt/0.3);
+  return `<g opacity="${a}"><line x1="${p[0]}" y1="${p[1]}" x2="${tx}" y2="${ty}" stroke="${col}" stroke-width="5" stroke-dasharray="8 6"/><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${col}"/>
+    <g transform="translate(${tx} ${ty}) scale(${q})"><rect x="${-w/2}" y="-36" width="${w}" height="72" rx="36" fill="${col}"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="#0d0f13" direction="rtl">${txt}</text></g></g>`;
 }
-// time inside line i at which word k (0-based) is spoken, from the caption pacing
-function wAt(i,k){ return T[i].dur*0.85/T[i].n*k; }
+function xrayTag(a){ return `<g opacity="${a}"><rect x="560" y="170" width="170" height="56" rx="12" fill="rgba(127,211,255,.15)" stroke="#7fd3ff" stroke-width="4"/><text x="645" y="200" text-anchor="middle" dominant-baseline="middle" font-size="32" fill="#7fd3ff">🩻 X-RAY</text></g>`; }
+function checkRow(lt, y, txt){
+  const p=back(lt/0.3), a=clamp(lt/0.1);
+  return `<g transform="translate(415 ${y}) scale(${0.6+0.4*p})" opacity="${a}">
+    <rect x="-290" y="-58" width="580" height="116" rx="30" fill="rgba(198,255,61,.12)" stroke="#c6ff3d" stroke-width="5"/>
+    <circle cx="220" cy="0" r="36" fill="#c6ff3d"/><path d="M202 0 L216 15 L240 -14" fill="none" stroke="#0d0f13" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="160" y="8" text-anchor="end" dominant-baseline="middle" font-size="58" fill="#fff">${txt}</text></g>`;
+}
 
 function cta(t){
-  let svg=''; const s9=S(9), split=Math.min(1.8, T[9].dur*0.32);
-  if(t<s9+split){ ev('scene',90,t,'whoosh'); const lt=t-s9;
+  let svg=''; const s16=S(16);
+  if(t<S(17)){ ev('scene',90,t,'whoosh'); const lt=t-s16;
     svg+=fig({t,h:cyc(lt+0.3,0.9,0.3,1.6,0.4).h,mood:'wink',db:30});
     const p=back(lt/.4);
     svg+=`<g transform="translate(395 70) scale(${p})" opacity="${clamp(lt/.1)}"><rect x="-300" y="-58" width="600" height="116" rx="58" fill="#c9a227"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#0d0f13" direction="rtl">🎯 أنسب برنامج ليك</text></g>`;
+    const a=clamp((lt-1.6)/.3), bob=10*Math.sin(t*6);
+    if(a>0) svg+=`<g transform="translate(395 ${200+bob})" opacity="${a}"><rect x="-270" y="-46" width="540" height="92" rx="46" fill="#0d0f13" stroke="#c6ff3d" stroke-width="5"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#c6ff3d" direction="rtl">👆 اللينك في البايو</text></g>`;
     return svg; }
-  ev('scene',91,t,'whoosh'); const lt=t-(s9+split);
-  const SW=390, SH=729, X0=395-SW/2, Y0=92, k=SW/1080, per=0.72, s0=0.1;
+  ev('scene',91,t,'whoosh'); const lt=t-S(17);
+  const SW=390, SH=729, X0=395-SW/2, Y0=92, k=SW/1080, per=0.55, s0=0.05;
   const taps=[[[795,1297],[718,1813]],[[537,812],[718,1911]],[[537,859],[718,1911]],[[802,760],[718,1911]]];
   const pc=back(lt/.25);
   svg+=`<defs><clipPath id="scr"><rect x="${X0}" y="${Y0}" width="${SW}" height="${SH}" rx="30"/></clipPath></defs>`;
@@ -477,106 +577,129 @@ function cta(t){
   svg+=`<rect x="${X0-14}" y="${Y0-24}" width="${SW+28}" height="${SH+48}" rx="46" fill="#0d0f13" stroke="#c9a227" stroke-width="6"/>`;
   svg+=`<g clip-path="url(#scr)"><rect x="${X0}" y="${Y0}" width="${SW}" height="${SH}" fill="#f3f1ec"/>`;
   const u=Math.max(0,lt-s0), idx=Math.min(3,Math.floor(u/per)), ph=u-idx*per;
-  const slide= idx<3 ? ease(clamp((ph-0.56)/0.16)) : 0;
+  const slide= idx<3 ? ease(clamp((ph-0.42)/0.12)) : 0;
   svg+=`<image href="quiz/q${idx+1}.jpg" x="${X0-slide*SW}" y="${Y0}" width="${SW}" height="${SH}"/>`;
   if(idx<3 && slide>0) svg+=`<image href="quiz/q${idx+2}.jpg" x="${X0+SW-slide*SW}" y="${Y0}" width="${SW}" height="${SH}"/>`;
   svg+=`</g>`;
-  const tp = ph<0.36 ? taps[idx][0] : taps[idx][1], tt = ph<0.36 ? ph-0.14 : ph-0.42;
-  if(lt>s0 && slide===0 && tt>-0.12 && tt<0.2){ const fx=X0+tp[0]*k, fy=Y0+tp[1]*k, press=tt>0&&tt<0.1;
-    if(tt>0 && tt<0.05) ev('tap'+idx+(ph<0.36?'a':'b'),1,t,'tick');
+  const tp = ph<0.27 ? taps[idx][0] : taps[idx][1], tt = ph<0.27 ? ph-0.1 : ph-0.31;
+  if(lt>s0 && slide===0 && tt>-0.1 && tt<0.16){ const fx=X0+tp[0]*k, fy=Y0+tp[1]*k, press=tt>0&&tt<0.08;
+    if(tt>0 && tt<0.04) ev('tap'+idx+(ph<0.27?'a':'b'),1,t,'tick');
     svg+=`<circle cx="${fx}" cy="${fy}" r="${press?22:30}" fill="#fff" fill-opacity="${press?0.55:0.3}" stroke="#fff" stroke-width="3"/>`;
-    if(tt>0) svg+=`<circle cx="${fx}" cy="${fy}" r="${22+60*clamp(tt/0.2)}" fill="none" stroke="#c9a227" stroke-width="5" opacity="${1-clamp(tt/0.2)}"/>`; }
+    if(tt>0) svg+=`<circle cx="${fx}" cy="${fy}" r="${22+60*clamp(tt/0.16)}" fill="none" stroke="#c9a227" stroke-width="5" opacity="${1-clamp(tt/0.16)}"/>`; }
   svg+=`</g>`;
-  const rt=lt-(s0+3*per+0.6);
+  const rt=lt-(s0+3*per+0.45);
   if(rt>0){ ev('prog',1,t,'ding'); const q=back(rt/.35);
     if(rt>0.3) svg+=confetti(rt-0.3);
     svg+=`<g transform="translate(395 470) scale(${q})"><rect x="-250" y="-70" width="500" height="140" rx="36" fill="#c9a227"/><text x="0" y="-6" text-anchor="middle" font-size="50" fill="#0d0f13" direction="rtl">🎯 برنامجك</text><text x="0" y="44" text-anchor="middle" font-size="34" fill="#0d0f13">جاهز</text></g>`; }
-  const a=clamp((lt-0.3)/.3), bob=10*Math.sin(t*6);
+  const a=clamp((lt-0.2)/.3), bob=10*Math.sin(t*6);
   svg+=`<text x="395" y="${30+bob}" text-anchor="middle" font-size="56" fill="#c6ff3d" opacity="${a}" direction="rtl">👆 اللينك في البايو</text>`;
   return svg; }
 
 window.TINT=null;
 function scene(t){
-  let svg=''; window.TINT=null;
-  if(t>=S(9)) return cta(t);
-  const L=k=>t-S(k);
-  // 0: hook. clean-looking reps, then "3 mistakes" card with three red x's popping
-  if(t<S(1)){ ev('scene',0,t,'whoosh'); const lt=L(0);
-    const r=cyc(lt,0.7,0.2,0.7,0.2);
-    svg+=fig({t,h:r.h,mood:'normal',db:30,glow:lt>0.6?'red':null});
-    svg+=card(lt, 'Lateral Raise', '#ffffff', 70, 520, 60).replace('rgba(255,77,77,.14)','rgba(255,255,255,.08)');
-    const st=lt-0.5; if(st>0){ ev('stamp',1,t,'thud'); } if(st>0) svg+=stamp(st,'3 غلطات',395,655,'#ff4d4d',96);
-    return svg; }
-  // 1: mistake 1, heavy weight + swinging
-  if(t<S(2)){ ev('scene',1,t,'whoosh'); const lt=L(1); window.TINT='red';
-    const r=cyc(lt,0.38,0.05,0.5,0.55);
+  window.TINT=null;
+  const clip=`<defs><clipPath id="camclip"><rect x="-145" y="132" width="1080" height="735"/></clipPath></defs>`;
+  if(t>=S(16)){ CAM={z:1,fx:CX,fy:CY,sx:0,sy:0}; return clip+cta(t); }
+  const {i,k,lt,ks}=setCam(t);
+  let svg=clip, top='';
+  ev('scene',k,t,'whoosh');
+  if(k===0){
+    const r=cyc(ks,0.7,0.2,0.7,0.2);
+    svg+=fig({t,h:r.h,mood:'normal',db:30});
+    top+=card(ks,'Lateral Raise','#ffffff',70,500,58);
+    const st=ks-0.9; if(st>0){ ev('stamp',1,t,'thud'); top+=stamp(st,'3 غلطات',405,640,'#ff4d4d',92); }
+  }
+  else if(k===1){ window.TINT='red';
+    if(i===1){ const r=cyc(lt,0.9,0.2,0.6,0.3);   // heavy: grinding, barely gets up
+      const h=r.h*0.75; shake(lt>0.3?3:0,t);
+      svg+=fig({t,h,mood:'strain',strain:0.9,db:56,dbCol:'#e8483f'});
+    } else { const r=cyc(lt,0.38,0.05,0.5,0.55);
+      const dip = r.ph==='bot' ? inout(r.u) : r.ph==='up' ? 1-ease(r.u*1.6) : 0;
+      if(r.ph==='up') shake(6*(1-r.u),t);
+      if(r.ph==='up' && r.u<0.5) ev('sw'+r.n,1,t,'swish');
+      svg+=fig({t,h:r.h,dip,mood:'strain',strain:0.7,db:56,dbCol:'#e8483f'}); }
+    top+=card(ks,'❌ وزن تقيل + هز'); top+=badge(ks,'1');
+  }
+  else if(k===2){ window.TINT='red';
+    const r=cyc(ks,0.38,0.05,0.5,0.55);
     const dip = r.ph==='bot' ? inout(r.u) : r.ph==='up' ? 1-ease(r.u*1.6) : 0;
-    svg+=fig({t,h:r.h,dip,mood:'strain',strain:0.7,db:52,dbCol:'#e8483f'});
-    svg+=card(lt,'❌ وزن تقيل + هز'); svg+=badge(lt,'1');
-    if(r.ph==='up' && r.u<0.5) ev('sw'+Math.floor(lt/1.48),1,t,'swish');
-    return svg; }
-  // 2: the weight is doing the work, not your shoulder: momentum arrows from the knees, shoulder dimmed
-  if(t<S(3)){ ev('scene',2,t,'whoosh'); const lt=L(2); window.TINT='red';
-    const r=cyc(lt,0.38,0.05,0.5,0.55);
-    const dip = r.ph==='bot' ? inout(r.u) : r.ph==='up' ? 1-ease(r.u*1.6) : 0;
-    svg+=fig({t,h:r.h,dip,mood:'strain',strain:0.6,db:52,dbCol:'#e8483f'});
-    const a = r.ph==='up' ? 1 : r.ph==='bot' ? clamp(r.u*2) : 0.3;
-    svg+=arrowV(130,700,-1,'#ff4d4d',110,a)+arrowV(660,700,-1,'#ff4d4d',110,a);
-    svg+=card(lt,'❌ الوزن بيطلع، مش كتفك',undefined,70,680,52); svg+=badge(lt,'1');
-    return svg; }
-  // 3: mistake 2, shoulders up to the ears
-  if(t<S(4)){ ev('scene',3,t,'whoosh'); const lt=L(3); window.TINT='red';
-    const r=cyc(lt,0.8,0.35,0.8,0.25);
-    svg+=fig({t,h:r.h,shrug:r.h,trap:r.h,mood:'strain',strain:0.4,db:34});
-    if(r.h>0.3){ const a=clamp((r.h-0.3)*2); svg+=arrowV(395-185,270,-1,'#ff4d4d',70,a)+arrowV(395+185,270,-1,'#ff4d4d',70,a); }
-    svg+=card(lt,'❌ كتفك في ودنك'); svg+=badge(lt,'2');
-    return svg; }
-  // 4: traps doing the work -> fix: shoulders down (switch at "خلّي")
-  if(t<S(5)){ ev('scene',4,t,'whoosh'); const lt=L(4), sw=wAt(4,4)-0.1;
-    if(lt<sw){ window.TINT='red';
-      const r=cyc(lt+1.1,0.8,0.35,0.8,0.25);
-      svg+=fig({t,h:r.h,shrug:r.h,trap:1,mood:'strain',strain:0.4,db:34});
-      const p=back(lt/0.3);
-      svg+=`<g transform="translate(150 330) scale(${p})" opacity="${clamp(lt/0.1)}"><rect x="-130" y="-36" width="260" height="72" rx="36" fill="#ff4d4d"/><text y="6" text-anchor="middle" dominant-baseline="middle" font-size="38" fill="#0d0f13">الترابيس 😬</text></g>`;
-      svg+=card(lt,'❌ كتفك في ودنك'); svg+=badge(lt,'2');
-    } else { ev('fix2',1,t,'ding'); window.TINT='green'; const lt2=lt-sw;
-      const r=cyc(lt2,0.8,0.35,0.9,0.25);
-      svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',glow:'green'});
-      const a=0.6+0.4*Math.sin(t*8); svg+=arrowV(395-150,140,1,'#c6ff3d',60,a)+arrowV(395+150,140,1,'#c6ff3d',60,a);
-      svg+=card(lt2,'✅ كتف تحت','#c6ff3d'); }
-    return svg; }
-  // 5: mistake 3, dropping the dumbbells
-  if(t<S(6)){ ev('scene',5,t,'whoosh'); const lt=L(5); window.TINT='red';
-    const r=cyc(lt,0.8,0.25,0.22,0.55,true);
-    if(r.ph==='down' && r.u>0.8) ev('drop'+Math.floor(lt/1.82),1,t,'thud');
-    svg+=fig({t,h:r.h,mood:'meh',db:32,streak:r.ph==='down'?1:r.ph==='bot'?clamp(1-r.u*4):0});
-    if(lt>wAt(5,6)-0.2) { svg+=card(lt-(wAt(5,6)-0.2),'❌ رمي الدمبل'); svg+=badge(lt,'3'); }
-    else { const p=back(lt/0.3); svg+=`<g transform="translate(395 70) scale(${p})" opacity="${clamp(lt/0.1)}"><text text-anchor="middle" dominant-baseline="middle" font-size="64" fill="#ffffff">🤫 ...</text></g>`; svg+=badge(lt,'3'); }
-    return svg; }
-  // 6: lower it slowly, 2-3 seconds, with a live counter
-  if(t<S(7)){ ev('scene',6,t,'whoosh'); const lt=L(6); window.TINT='green';
-    const r=cyc(lt,0.7,0.2,2.6,0.3);
-    svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',glow:r.ph==='down'?'green':null});
-    if(r.ph==='down'){ const n=Math.min(3,1+Math.floor(r.u*3)); ev('cnt'+Math.floor(lt/3.8)+n,1,t,'tick');
-      svg+=`<g transform="translate(125 560)"><circle r="62" fill="rgba(198,255,61,.16)" stroke="#c6ff3d" stroke-width="6"/><text y="8" text-anchor="middle" dominant-baseline="middle" font-size="80" fill="#c6ff3d">${n}</text></g>`; }
-    svg+=card(lt,'✅ نزول 2-3 ثواني','#c6ff3d',70,600);
-    return svg; }
-  // 7: checklist, each row lands with its words
-  if(t<S(8)){ ev('scene',7,t,'whoosh'); const lt=L(7);
-    const ats=[wAt(7,1), wAt(7,3), wAt(7,5)];
-    svg+=`<text x="395" y="90" text-anchor="middle" font-size="62" fill="#c6ff3d" direction="rtl" opacity="${clamp(lt/0.2)}">فحاول دايماً 👇</text>`;
-    svg+=checkRow(lt,260,'وزن أخف',ats[0])+checkRow(lt,420,'كتف تحت',ats[1])+checkRow(lt,580,'نزول بالراحة',ats[2]);
-    ats.forEach((a,k)=>{ if(lt>a) ev('chk'+k,1,t,'pop'); });
-    return svg; }
-  // 8: payoff, perfect reps, delts glowing green, 💪
-  ev('scene',8,t,'whoosh'); const lt=L(8); window.TINT='green';
-  const r=cyc(lt,0.8,0.3,1.5,0.2);
-  svg+=fig({t,h:r.h,mood:'cool',db:30,dbCol:'#c6ff3d',glow:'green'});
-  const p=back((lt-0.3)/0.4); if(lt>0.3){ ev('win',1,t,'ding');
-    svg+=`<g transform="translate(395 110) scale(${p})"><text text-anchor="middle" dominant-baseline="middle" font-size="120">💪</text></g>`; }
-  if(lt>0.5) svg+=`<g transform="translate(0 -230)">${confetti(lt-0.5)}</g>`;
-  return svg;
+    const xa=clamp(ks/0.35); if(ks<0.1) ev('xr1',1,t,'swish');
+    svg+=fig({t,h:r.h,dip,mood:'strain',strain:0.6,db:56,dbCol:'#e8483f',xray:{a:xa,delt:'off',trap:'off',legs:'on'}});
+    top+=xrayTag(xa);
+    top+=tag(ks-0.5, J.legs, 'الزخم 🚀', '#ff4d4d', 610, 790, 220);
+    top+=tag(ks-wAt(i,6), J.delt, 'كتفك 😴', '#8a96ab', 640, 330, 210);
+    top+=card(ks,'❌ الوزن بيطلع، مش كتفك',undefined,70,580,46); top+=badge(ks,'1');
+  }
+  else if(k===3){ window.TINT='red';
+    const r=cyc(ks,0.8,0.35,0.8,0.25);
+    svg+=fig({t,h:r.h,shrug:r.h,mood:'strain',strain:0.4,db:34});
+    if(r.h>0.3){ const a=clamp((r.h-0.3)*2); top+=arrowV(J.trap[0]-40,J.trap[1]-10,-1,'#ff4d4d',60,a); top+=arrowV(2*395+20-J.trap[0]+40,J.trap[1]-10,-1,'#ff4d4d',60,a); }
+    top+=card(ks,'❌ كتفك في ودنك'); top+=badge(ks,'2');
+  }
+  else if(k===4){ window.TINT='red';
+    const r=cyc(ks+1.1,0.8,0.35,0.8,0.25), xa=clamp(ks/0.35); if(ks<0.1) ev('xr2',1,t,'swish');
+    svg+=fig({t,h:r.h,shrug:r.h,mood:'strain',strain:0.4,db:34,xray:{a:xa,delt:'off',trap:'on'}});
+    top+=xrayTag(xa);
+    top+=tag(ks-0.3, J.trap, 'ترابيس 🔥', '#ff4d4d', 215, 250, 230);
+    top+=tag(ks-0.8, J.delt, 'كتفك 😴', '#8a96ab', 640, 700, 210);
+    top+=card(ks,'😬 تمرين ترابيس',undefined,70,560); top+=badge(ks,'2');
+  }
+  else if(k===5){ window.TINT='green'; ev('fix2',1,t,'ding');
+    const r=cyc(ks,0.8,0.3,0.9,0.2);
+    svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',xray:{a:1,delt:'good',trap:'off'}});
+    top+=xrayTag(1);
+    top+=tag(ks-0.15, J.delt, 'كتفك 💪', '#c6ff3d', 640, 700, 210);
+    const a=0.6+0.4*Math.sin(t*8); top+=arrowV(J.trap[0]-40,J.trap[1]-110,1,'#c6ff3d',60,a)+arrowV(2*395+20-J.trap[0]+40,J.trap[1]-110,1,'#c6ff3d',60,a);
+    top+=card(ks,'✅ كتف تحت','#c6ff3d');
+  }
+  else if(k===6){
+    const r=cyc(ks,0.8,0.25,0.8,0.3);
+    svg+=fig({t,h:r.h,mood:'judge',db:30});
+    top+=card(ks,'🤫 الغلطة التالتة','#ffffff',70,560); top+=badge(ks,'3');
+  }
+  else if(k===7){ window.TINT='red';
+    // real speed: two dropped reps, then a slow-mo replay of the drop
+    const RS=1.5;
+    if(ks<RS){ const r=cyc(ks,0.5,0.15,0.16,0.18,true);
+      if(r.ph==='down' && r.u>0.7) { ev('drop'+r.n,1,t,'thud'); }
+      if(r.ph==='bot' && r.u<0.5) shake(14*(1-r.u*2),t);
+      svg+=fig({t,h:r.h,mood:'meh',db:32,streak:r.ph==='down'?1:r.ph==='bot'?clamp(1-r.u*4):0});
+    } else { const rl=ks-RS, u=clamp(rl/1.6);
+      ev('replay',1,t,'whoosh');
+      CAM={z:1.4,fx:SHO[0]+40,fy:SHO[1]+10,sx:0,sy:0};
+      const h=1-u*u;
+      svg+=fig({t,h,mood:'meh',db:32,streak:u<1?0.8:0,xray:{a:0.9,delt:'off'}});
+      const hp=J.hand, pr=0.75+0.25*Math.sin(t*10);
+      top+=`<circle cx="${hp[0]}" cy="${hp[1]}" r="${70}" fill="none" stroke="#ff4d4d" stroke-width="8" opacity="${pr}"/>`;
+      top+=`<g><circle cx="312" cy="810" r="9" fill="#fff" opacity="${Math.sin(t*8)>0?1:0.2}"/><rect x="290" y="780" width="230" height="60" rx="12" fill="#ff4d4d"/><text x="415" y="812" text-anchor="middle" dominant-baseline="middle" font-size="34" fill="#0d0f13">⏪ REPLAY</text></g>`;
+      top+=tag(rl-0.2, J.delt, 'كتفك 😴', '#8a96ab', 600, 300, 210);
+      svg=`<g style="filter:saturate(.6)">${svg}</g>`; }
+    top+=card(ks,'❌ سايب الوزن يقع',undefined,70,560); if(ks<RS) top+=badge(ks,'3');
+  }
+  else if(k===8){ window.TINT='green';
+    const r=cyc(ks,0.55,0.15,2.0,0.2);
+    svg+=fig({t,h:r.h,mood:'proud',db:30,dbCol:'#c6ff3d',xray:{a:r.ph==='down'?0.95:0.0,delt:'good'},glow:r.ph==='down'?null:'green'});
+    if(r.ph==='down'){ const n=Math.min(3,1+Math.floor(r.u*3)); ev('cnt'+r.n+n,1,t,'tick');
+      top+=`<g transform="translate(610 640)"><circle r="62" fill="rgba(198,255,61,.16)" stroke="#c6ff3d" stroke-width="6"/><text y="8" text-anchor="middle" dominant-baseline="middle" font-size="80" fill="#c6ff3d">${n}</text></g>`; }
+    top+=card(ks,'✅ نزول 2-3 ثواني','#c6ff3d',70,600);
+  }
+  else if(k===9){
+    top+=`<text x="405" y="${110}" text-anchor="middle" font-size="64" fill="#c6ff3d" direction="rtl" opacity="${clamp(ks/0.2)}">خد القاعدة 👇</text>`;
+    [[12,'وزن خفيف'],[13,'كتف تحت'],[14,'نزول بالراحة']].forEach(([li,tx],n)=>{ const l=t-S(li)+0.05; if(l>0){ ev('chk'+n,1,t,'pop'); top+=checkRow(l,290+n*170,tx); } });
+  }
+  else if(k===10){ window.TINT='green';
+    const r=cyc(ks,0.6,0.25,1.4,0.2);
+    svg+=fig({t,h:r.h,mood:'cool',db:30,dbCol:'#c6ff3d',glow:'green'});
+    const p=back((ks-0.25)/0.4);
+    if(ks>0.25) top+=`<g transform="translate(405 120) scale(${p})"><text text-anchor="middle" dominant-baseline="middle" font-size="110">💪</text></g>`;
+    const {v}=gains(t,k,ks); if(v>=99.5){ ev('full',1,t,'ding'); }
+  }
+  // meter: full burst on payoff
+  let m=meter(t,k,ks);
+  if(k===10){ const fl=ks-(SE(10)-SS(10))*0.7; if(fl>0) m+=`<g transform="translate(${45-395} ${470-330})">${confetti(fl)}</g>`; }
+  return svg+m+top;
 }
+function wAt(i,k){ return T[i].dur*0.85/T[i].n*k; }
 
 function caption(t){
   let i=0; for(let k=0;k<T.length;k++) if(t>=T[k].start-0.05) i=k;

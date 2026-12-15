@@ -10,15 +10,15 @@
   html, body { width:1080px; height:1920px; overflow:hidden; background:var(--bg); font-family:'Cairo', sans-serif; color:var(--ink); }
   #bg { position:absolute; inset:0; }
   #redvig { position:absolute; inset:0; opacity:0; background: radial-gradient(ellipse 75% 60% at 50% 45%, rgba(255,77,77,0) 30%, rgba(255,60,60,.5) 72%, rgba(255,40,40,.8) 100%); }
-  #stage { position:absolute; left:145px; top:270px; width:790px; height:860px; overflow:visible; }
-  #caption { position:absolute; left:175px; top:1145px; width:730px; height:235px; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:4px 20px; text-align:center; font-weight:900; font-size:66px; line-height:1.25; direction:rtl; }
+  #stage { position:absolute; left:145px; top:270px; width:790px; height:940px; overflow:visible; }
+  #caption { position:absolute; left:175px; top:1225px; width:730px; height:235px; display:flex; flex-wrap:wrap; align-content:center; justify-content:center; gap:4px 20px; text-align:center; font-weight:900; font-size:66px; line-height:1.25; direction:rtl; }
   .w { display:inline-block; }
   .hl { color:var(--lime); }
   .hr { color:var(--red); }
   #progress { position:absolute; left:60px; top:240px; width:790px; height:8px; border-radius:4px; background:#232733; overflow:hidden; }
   #pbar { position:absolute; left:0; top:0; height:100%; background:var(--lime); }
   #brand { display:none; }
-  #logo { position:absolute; left:162px; top:1565px; transform-origin:0 0; transform:scale(.7); }
+  #logo { position:absolute; left:162px; top:1620px; transform-origin:0 0; transform:scale(.7); }
   #logo .mark { font-weight:900; font-size:40px; letter-spacing:5px; color:#fff; }
   #logo .mark b { color:var(--lime); font-weight:900; }
   #logo .sub { font-weight:700; font-size:22px; letter-spacing:7px; color:var(--dim); }
@@ -29,7 +29,7 @@
 <div id="bg"></div>
 <div id="redvig"></div>
 <div id="progress" style="display:none"><div id="pbar"></div></div>
-<svg id="stage" viewBox="0 0 790 860" width="790" height="860"></svg>
+<svg id="stage" viewBox="0 0 790 940" width="790" height="940"></svg>
 <div id="caption"></div>
 <svg id="meter" width="1080" height="80" viewBox="0 0 1080 80" style="position:absolute;left:0;top:1385px;overflow:visible"></svg>
 <div id="brand">COACH NAGI</div>
@@ -468,7 +468,7 @@ const GOLD='#c9a227';
 const SC=[0,1,2,2,2,2,2,2,2,3,4,4,5,5,6,7,8,8,9,10];
 const firstLine=k=>SC.indexOf(k);
 const SS=k=>S(firstLine(k));
-const FIGC={x:395-210*0.88, y:290, s:0.88};
+const FIGC={x:395-210*0.88, y:340, s:0.88};
 function fig(o){ return raiser({...FIGC, ...o}); }
 
 // card in brand gold
@@ -547,7 +547,7 @@ const R={
   age:[44,475,356,736], height:[384,475,696,736], weight:[724,475,1036,736], find:[402,1064,1036,1204],
   join:[42,1850,1036,1992], price:[86,833,995,1208],
 };
-const QX=395-250, QY=140, QW=500, QH=710;
+const QX=395-278, QY=140, QW=556, QH=790;
 
 function scene(t){
   window.TINT=null; window.METER='';
@@ -557,7 +557,7 @@ function scene(t){
   let s='';
   if(k===0){   // stop copying programs from the internet
     s+=fig({t,h:0,mood:'judge'});
-    const P3=[[125,330,-12,'PDF من النت',0.0],[615,300,10,'برنامج صاحبك',0.25],[140,640,8,'Copy / Paste',0.5]];
+    const P3=[[125,380,-12,'PDF من النت',0.0],[615,350,10,'برنامج صاحبك',0.25],[140,690,8,'Copy / Paste',0.5]];
     for(const [x,y,r,tt,at] of P3){ const l=ks-at, xp=(ks-0.9-at*0.4)/0.3; if(xp>0) ev('x'+at,1,t,'thud'); s+=paper(x,y,r,tt,l,xp); }
     s+=rcard(ks,'❌ برامج النت');
   }
@@ -601,26 +601,26 @@ function scene(t){
   }
   else if(k===7){   // coach checks it himself
     s+=raiser({...FIGC, x:FIGC.x+75, t, h:0, mood:'happy'});
-    s+=chat(ks-0.4,150,300,'أهلاً يا بطل 👋',290,true);
-    s+=chat(ks-1.2,150,400,'شفت برنامجك 👀',290,true);
-    s+=chat(ks-2.0,165,500,'هتأكد إنه مناسبك 👌',320,true);
-    const sl=ks-T[15].dur*0.75; if(sl>0){ ev('ok',1,t,'thud'); s+=stamp(sl,'✅ APPROVED',395,690,'#c6ff3d',62); }
+    s+=chat(ks-0.4,150,340,'أهلاً يا بطل 👋',290,true);
+    s+=chat(ks-1.2,150,440,'شفت برنامجك 👀',290,true);
+    s+=chat(ks-2.0,165,540,'هتأكد إنه مناسبك 👌',320,true);
+    const sl=ks-T[15].dur*0.75; if(sl>0){ ev('ok',1,t,'thud'); s+=stamp(sl,'✅ APPROVED',395,740,'#c6ff3d',62); }
     s+=gcard(ks,'الكوتش بيراجع بنفسه 👀',GOLD,10,560);
   }
   else if(k===8){   // inside the app: big phone, one tag at a time over the bottom of the screen
-    const AW=464, AH=860, AX=395-AW/2, AY=-20, dur=(S(18)-S(16)), u=clamp(ks/dur);
+    const AW=507, AH=940, AX=395-AW/2, AY=-20, dur=(S(18)-S(16)), u=clamp(ks/dur);
     const n=Math.min(117, 1+Math.floor(u*116)), img=`appf/f${String(n).padStart(3,'0')}.jpg`;
     s+=phone(ks,img,AX,AY,AW,AH,540,1125);
     const tg=[[0.0,'📱 جوه الأبلكيشن'],[1.4,'📅 كل يوم متشرح'],[wAt(16,9)+0.2,'🎥 فيديو لكل تمرين'],[T[16].dur+0.3,'📝 سجّل أوزانك'],[dur+5,'']];
     for(let n=0;n<tg.length-1;n++){ const l=ks-tg[n][0], nx=ks-tg[n+1][0];
-      if(l>0 && nx<0){ ev('tg'+n,1,t,'pop'); s+=ftag(l,395,770,tg[n][1],420); } }
+      if(l>0 && nx<0){ ev('tg'+n,1,t,'pop'); s+=ftag(l,395,850,tg[n][1],420); } }
   }
   else if(k===9){   // offer, no price (price depends on the viewer's country)
     const b=ks-0.5, c=ks-1.4, d=ks-2.2;
     if(b>0){ ev('gift',1,t,'thud'); const p=back(b/0.3);
-      s+=`<g transform="translate(395 330) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="190">🎁</text></g>`;
-      s+=`<g transform="translate(395 520) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="78" fill="${GOLD}" direction="rtl">خصم على أول شهرين</text></g>`; }
-    if(c>0){ ev('o1',1,t,'pop'); s+=ftag(c,395,680,'🔥 الحق العرض',340); }
+      s+=`<g transform="translate(395 370) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="220">🎁</text></g>`;
+      s+=`<g transform="translate(395 580) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="78" fill="${GOLD}" direction="rtl">خصم على أول شهرين</text></g>`; }
+    if(c>0){ ev('o1',1,t,'pop'); s+=ftag(c,395,760,'🔥 الحق العرض',360); }
     const pulse=1+0.05*Math.sin(t*8);
     s+=`<g transform="translate(395 70) scale(${back(ks/0.35)*pulse})" opacity="${clamp(ks/0.1)}"><rect x="-260" y="-50" width="520" height="100" rx="50" fill="${GOLD}"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#0d0f13" direction="rtl">⭐ عرض الإطلاق</text></g>`;
   }

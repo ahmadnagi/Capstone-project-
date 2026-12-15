@@ -472,7 +472,7 @@ const FIGC={x:395-210*0.88, y:290, s:0.88};
 function fig(o){ return raiser({...FIGC, ...o}); }
 
 // card in brand gold
-function gcard(lt, txt, col=GOLD, y=70, w=600, size=50){
+function gcard(lt, txt, col=GOLD, y=10, w=600, size=50){
   const p=back(lt/0.35); w=Math.max(w, [...txt].length*size*0.5+90);
   return `<g transform="translate(395 ${y}) scale(${0.5+0.5*p})" opacity="${clamp(lt/0.1)}"><rect x="${-w/2}" y="-50" width="${w}" height="100" rx="50" fill="${col}"/>
     <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="${size}" fill="#0d0f13" direction="rtl">${txt}</text></g>`;
@@ -483,7 +483,7 @@ function rcard(lt, txt, y=70, w=560, size=52){
     <text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="${size}" fill="#ff4d4d" direction="rtl">${txt}</text></g>`;
 }
 // step dots 1..4 under the card
-function steps(n, y=150){
+function steps(n, y=88){
   let s=''; for(let k=0;k<4;k++){ const x=395+(k-1.5)*70, on=k<n, cur=k===n-1;
     s+=`<circle cx="${x}" cy="${y}" r="${cur?24:20}" fill="${on?GOLD:'#1a1d24'}" stroke="${on?GOLD:'#3a3f4b'}" stroke-width="4"/><text x="${x}" y="${y+2}" text-anchor="middle" dominant-baseline="middle" font-size="26" fill="${on?'#0d0f13':'#8a8f98'}">${k+1}</text>`;
     if(k<3) s+=`<line x1="${x+26}" y1="${y}" x2="${x+44}" y2="${y}" stroke="${k<n-1?GOLD:'#3a3f4b'}" stroke-width="4"/>`; }
@@ -493,7 +493,7 @@ function steps(n, y=150){
 let PH={};
 function phone(lt, img, x0, y0, sw, sh, imgW=1080, imgH=2022, scroll=0){
   const k=sw/imgW, p=back(lt/0.3);
-  PH={x0,y0,k};
+  PH={x0,y0,k,scroll};
   const cx=x0+sw/2, cy=y0+sh/2;
   let s=`<defs><clipPath id="pscr"><rect x="${x0}" y="${y0}" width="${sw}" height="${sh}" rx="26"/></clipPath></defs>`;
   s+=`<g transform="translate(${cx} ${cy}) scale(${0.85+0.15*p}) translate(${-cx} ${-cy})" opacity="${clamp(lt/0.12)}">`;
@@ -501,7 +501,7 @@ function phone(lt, img, x0, y0, sw, sh, imgW=1080, imgH=2022, scroll=0){
   s+=`<g clip-path="url(#pscr)"><rect x="${x0}" y="${y0}" width="${sw}" height="${sh}" fill="#f3f1ec"/><image href="${img}" x="${x0}" y="${y0-scroll*k}" width="${sw}" height="${imgH*k}"/></g>`;
   return s+`</g>`;
 }
-const P=(x,y)=>[PH.x0+x*PH.k, PH.y0+y*PH.k];
+const P=(x,y)=>[PH.x0+x*PH.k, PH.y0+(y-PH.scroll)*PH.k];
 function hl(r, lt, col=GOLD){   // highlight an image-space rect [x1,y1,x2,y2]
   if(lt<0) return '';
   const a=P(r[0],r[1]), b=P(r[2],r[3]), q=back(lt/0.25);
@@ -544,10 +544,10 @@ const R={
   cond:[44,946,524,1141], general:[555,946,1035,1141], hyrox:[44,1172,524,1374], bjj:[555,1172,1035,1374],
   d5:[44,1121,1035,1310],
   beg:[44,469,1035,688], inter:[44,718,1035,943], adv:[44,970,1035,1193],
-  age:[44,475,356,736], height:[384,475,696,736], weight:[724,475,1036,736], find:[402,1844,1036,1984],
+  age:[44,475,356,736], height:[384,475,696,736], weight:[724,475,1036,736], find:[402,1064,1036,1204],
   join:[42,1850,1036,1992], price:[86,833,995,1208],
 };
-const QX=395-180, QY=200, QW=360, QH=640;
+const QX=395-250, QY=140, QW=500, QH=710;
 
 function scene(t){
   window.TINT=null; window.METER='';
@@ -562,7 +562,7 @@ function scene(t){
     s+=rcard(ks,'❌ برامج النت');
   }
   else if(k===1){   // 4 questions and your program is ready
-    s+=phone(ks,'quiz2/login.jpg',QX,QY,QW,QH);
+    s+=phone(ks,'quiz2/login.jpg',QX,QY,QW,QH,1080,2022,160);
     const tp=ks-1.2; if(tp>0&&tp<0.05) ev('tap1',1,t,'tick'); s+=hl(R.journey,tp)+tapAt(R.journey,tp);
     s+=gcard(ks,'4 أسئلة = برنامجك جاهز ✅');
   }
@@ -570,31 +570,32 @@ function scene(t){
     s+=phone(ks,'quiz2/q1_goal.jpg',QX,QY,QW,QH);
     const M=[[3,'fat'],[4,'muscle'],[5,'strength'],[6,'hyrox'],[7,'cond'],[8,'bjj']];
     for(const [li,key] of M){ const l=t-S(li); if(l>=0){ ev('g'+li,1,t,'tick'); s+=hl(R[key],l); s+=tapAt(R[key],l); } }
-    s+=gcard(ks,'سؤال 1: هدفك 🎯',GOLD,70,460); s+=steps(1);
+    s+=gcard(ks,'سؤال 1: هدفك 🎯',GOLD,10,460); s+=steps(1);
   }
   else if(k===3){   // days
     s+=phone(ks,'quiz2/q2_days.jpg',QX,QY,QW,QH);
     const l=ks-0.9; if(l>0) ev('d5',1,t,'tick'); s+=hl(R.d5,l)+tapAt(R.d5,l);
-    s+=gcard(ks,'سؤال 2: كام يوم؟ 📅',GOLD,70,480); s+=steps(2);
+    s+=gcard(ks,'سؤال 2: كام يوم؟ 📅',GOLD,10,480); s+=steps(2);
   }
   else if(k===4){   // experience
     s+=phone(ks,'quiz2/q3_exp.jpg',QX,QY,QW,QH);
     const l1=t-S(11)-wAt(11,2)+0.1, l2=t-S(11)-wAt(11,4)+0.1;
     if(l1>0) ev('beg',1,t,'tick'); if(l2>0) ev('adv',1,t,'tick');
     if(l2<0) s+=hl(R.beg,l1)+tapAt(R.beg,l1); else s+=hl(R.adv,l2)+tapAt(R.adv,l2);
-    s+=gcard(ks,'سؤال 3: مستواك 💪',GOLD,70,480); s+=steps(3);
+    s+=gcard(ks,'سؤال 3: مستواك 💪',GOLD,10,480); s+=steps(3);
   }
   else if(k===5){   // about you
-    s+=phone(ks,'quiz2/q4_about.jpg',QX,QY,QW,QH);
+    const lf=t-S(13)-T[13].dur*0.55;
+    s+=phone(ks,'quiz2/q4_about_compact.jpg',QX,QY,QW,QH,1080,1242);
     [['age',3],['height',4],['weight',5]].forEach(([key,w],n)=>{ const l=t-S(12)-wAt(12,w)+0.1; if(l>0){ ev('ab'+n,1,t,'tick'); s+=hl(R[key],l); } });
-    const lf=t-S(13)-T[13].dur*0.55; if(lf>0) ev('find',1,t,'tick'); s+=hl(R.find,lf)+tapAt(R.find,lf);
-    s+=gcard(ks,'سؤال 4: عنك 📏',GOLD,70,440); s+=steps(4);
+    if(lf>0) ev('find',1,t,'tick'); s+=hl(R.find,lf)+tapAt(R.find,lf);
+    s+=gcard(ks,'سؤال 4: عنك 📏',GOLD,10,440); s+=steps(4);
   }
   else if(k===6){   // result
-    s+=phone(ks,'quiz2/result_blur.jpg',QX,QY,QW,QH);
+    const lj=ks-T[14].dur*0.8;
+    s+=phone(ks,'quiz2/result_blur.jpg',QX,QY,QW,QH,1080,2022,520*inout((lj+0.7)/0.5));
     if(ks>0.05) ev('res',1,t,'ding');
-    s+=hl(R.price,ks-0.4);
-    const lj=ks-T[14].dur*0.8; if(lj>0) ev('join',1,t,'tick'); s+=tapAt(R.join,lj);
+    if(lj<-0.7) s+=hl(R.price,ks-0.4); if(lj>0) ev('join',1,t,'tick'); s+=tapAt(R.join,lj);
     s+=gcard(ks,'🎯 برنامجك جاهز');
     if(ks>0.2) s+=`<g transform="translate(0 -200)">${confetti(ks-0.2)}</g>`;
   }
@@ -604,15 +605,15 @@ function scene(t){
     s+=chat(ks-1.2,150,400,'شفت برنامجك 👀',290,true);
     s+=chat(ks-2.0,165,500,'هتأكد إنه مناسبك 👌',320,true);
     const sl=ks-T[15].dur*0.75; if(sl>0){ ev('ok',1,t,'thud'); s+=stamp(sl,'✅ APPROVED',395,690,'#c6ff3d',62); }
-    s+=gcard(ks,'الكوتش بيراجع بنفسه 👀',GOLD,70,560);
+    s+=gcard(ks,'الكوتش بيراجع بنفسه 👀',GOLD,10,560);
   }
-  else if(k===8){   // inside the app
-    const AX=345, AY=150, AW=330, AH=690, dur=(S(18)-S(16)), u=clamp(ks/dur);
+  else if(k===8){   // inside the app: big phone, one tag at a time over the bottom of the screen
+    const AW=464, AH=860, AX=395-AW/2, AY=-20, dur=(S(18)-S(16)), u=clamp(ks/dur);
     const n=Math.min(117, 1+Math.floor(u*116)), img=`appf/f${String(n).padStart(3,'0')}.jpg`;
     s+=phone(ks,img,AX,AY,AW,AH,540,1125);
-    const tg=[[0.0,'📅 كل يوم متشرح',260],[wAt(16,9),'🎥 فيديو لكل تمرين',430],[T[16].dur+0.3,'📝 سجّل أوزانك',600]];
-    tg.forEach(([at,tx,y],n)=>{ const l=ks-at-0.3; if(l>0) ev('tg'+n,1,t,'pop'); s+=ftag(l,165,y,tx,290); });
-    s+=gcard(ks,'📱 جوه الأبلكيشن',GOLD,70,460);
+    const tg=[[0.0,'📱 جوه الأبلكيشن'],[1.4,'📅 كل يوم متشرح'],[wAt(16,9)+0.2,'🎥 فيديو لكل تمرين'],[T[16].dur+0.3,'📝 سجّل أوزانك'],[dur+5,'']];
+    for(let n=0;n<tg.length-1;n++){ const l=ks-tg[n][0], nx=ks-tg[n+1][0];
+      if(l>0 && nx<0){ ev('tg'+n,1,t,'pop'); s+=ftag(l,395,770,tg[n][1],420); } }
   }
   else if(k===9){   // offer, no price (price depends on the viewer's country)
     const b=ks-0.5, c=ks-1.4, d=ks-2.2;

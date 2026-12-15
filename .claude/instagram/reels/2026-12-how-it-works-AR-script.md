@@ -16,7 +16,7 @@ Record each line on its own, with a 1–2 second pause between lines. Same voice
 | 6 | ورابع سؤال: سنك وطولك ووزنك. | real screen: about you |
 | 7 | وبرنامجك بيطلع على طول. | real screen: result |
 | 8 | وأنا بنفسي بشوفه وبوافق عليه قبل ما تبدأ. | stamp ✅ Approved by Coach Nagi |
-| 9 | وجوه الأبلكيشن، كل يوم وكل تمرين متشرح بالفيديو. | app screens (need your screenshots) |
+| 9 | وجوه الأبلكيشن، كل يوم متقسم، وكل تمرين بفيديو، وبتسجل أوزانك وتقدمك. | your real app recording (BJJ program): today's mission → warmup/strength blocks → DEMO → logging sets → ALL DONE |
 | 10 | أول شهرين بـ 9.900 دينار بس، بدل 30. | price card, 30 crossed out |
 | 11 | وبعدها 15 دينار في الشهر، وتلغي في أي وقت. | "15 KWD / month · cancel anytime" |
 | 12 | اللينك في البايو. 4 أسئلة، وبرنامجك جاهز. | 👆 اللينك في البايو |

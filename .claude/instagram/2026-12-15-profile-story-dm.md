@@ -1,55 +1,57 @@
 # Profile, story and DM pack (15 Dec 2026)
 
-Pulled live from @theahmadnagi on 15 Dec 2026: 6,772 followers, 418 posts.
+Pulled live from @theahmadnagi on 15 Dec 2026 (6,772 followers, 418 posts), plus the profile screenshot.
 
 ## 1. Profile
 
-### Score (partial: 56 of 100 points could be checked from the API)
+### Score: 67/100 (full, from the API plus your screenshot)
 
 | Item | Score | Why |
 |---|---|---|
-| Name field | 1/12 | "ᗩᕼᗰᗩᗪ ᑎᗩGI" is decorative Unicode. Search can't read it, so nobody finds you by typing "Ahmad Nagi" or "كوتش". |
-| Bio first line | 4/12 | "PT \| Online strength & Conditioning" is a job title in English. Your reels are Egyptian Arabic and the line doesn't say who it's for. |
-| Bio body | 5/8 | ISSA is real proof and "FIND YOUR PROGRAM" is a clear ask. |
-| Link | 7/8 | One link, straight to the quiz, and it matches the bio. |
-| Handle | 5/6 | theahmadnagi is clean and matches your name. |
-| Recent activity | 9/10 | A reel every 2–3 days for three weeks. |
-| **Checked so far** | **31/56** | |
-| Pinned three, highlights, grid, photo, category, stories | ?/44 | Need a screenshot of the top of the profile and the first 2 grid rows. |
+| Name field | 9/12 | Now "Ahmad Nagi \| Online Coach": searchable. No Arabic search word yet. |
+| Bio first line | 4/12 | "PT \| Online strength & Conditioning" is a job title in English. Your reels are Egyptian Arabic and it doesn't say who it's for. |
+| Bio body | 5/8 | ISSA is real proof, and "FIND YOUR PROGRAM" is a clear ask. |
+| Link | 7/8 | One link, straight to the quiz. The quiz opens in English for an Arabic audience. |
+| Handle | 5/6 | theahmadnagi is clean. |
+| Pinned three | 4/10 | Atlas stone (2.3K), Elite Fit 2025 (3.3K) and Hyrox (9.6K) show you're an athlete. Your three biggest reels (56.2K, 45.5K, 28.4K) aren't pinned, and nothing pinned explains the offer. |
+| Highlights | 5/8 | "Programming" and "Testimonials" are right. The motorbike ⚡ costs a slot, and there's no "start here / price" highlight. |
+| Grid | 6/8 | Consistent branded cartoon covers. The lateral raise cover is the outro frame ("أنسب برنامج ليك") instead of the hook. |
+| Photo | 3/6 | A group action shot. At small size your face can't be seen. |
+| Category / contact | 5/6 | "Fitness trainer" plus a Contact button. |
+| Recent activity | 9/10 | A reel every 2–3 days. |
+| Stories | 5/6 | Active story ring. |
 
-### Fix 1: name field (30 characters, the bold line, not the handle)
-
-Pick one:
-```
-Ahmad Nagi | مدرب شخصي أونلاين
-```
-```
-Coach Nagi | كوتش تمرين وتغذية
-```
-```
-Ahmad Nagi | Online Coach
-```
-The first one is my pick: people find you both by your name and by "مدرب شخصي".
-
-### Fix 2: bio (110 of 150 characters)
-
+### Fix 1: bio (110 of 150 characters)
 ```
 بكسّر خرافات الجيم والدايت بالمصري
 برامج تمرين وتغذية أونلاين | ISSA Certified
 👇 4 أسئلة وتعرف أنسب برنامج ليك
 ```
 
-### Fix 3: pinned three (by real reach, pulled today)
-
+### Fix 2: pinned three
 | Slot | Post | Why |
 |---|---|---|
-| 1. Best content | Rep count (AR), 24 Nov | Your top reach: 1,828 |
-| 2. Most saved | Protein 30g (AR), 1 Dec | 1,641 reach, 7 saves, the most saves you have |
-| 3. Who you are | 15 years clean (11 Dec) | Tells a new visitor who the coach is. Nothing else does that. |
+| 1 | Rep count 8–12 (AR) | 56.2K views, your biggest |
+| 2 | Cardio / "هتخس 5 كيلو" (AR) | 45.5K views |
+| 3 | Hyrox photo | 9.6K. Shows you compete and don't just talk. |
 
-The slot still missing is a client result. A short before/after or client voice note (with permission) would replace slot 2.
+When you have it, a reel that walks through the quiz and the 9.900 KWD offer, or a client result, takes slot 3.
 
-Also: the 9 Dec reel with the caption "huslprogramming.com/quiz" reached 45 people. A link in a caption isn't clickable. Archive it, or change the caption to "اللينك في البايو".
+### Fix 3: highlights
+- "Testimonials" → **نتايج العملاء**, moved first.
+- "Programming" → **البرامج**, and add a frame with the price (9.900 KWD for the first 2 months, then 15 KWD/month) and how the quiz works.
+- Add **ابدأ هنا**: who you are, the 15 years story and what you coach.
+- Remove the motorbike ⚡, or keep it last.
+
+### Fix 4: smaller ones
+- Change the lateral raise cover to the "3 غلطات" frame (file sent: lateral-raise-cover.png).
+- Profile photo: a close-up of your face. Same photo for the story ring.
+- Name field: optionally "Ahmad Nagi | كوتش أونلاين" (25 characters) to catch Arabic searches. Keep the English one if you plan more English reels.
+- Quiz: if the site can open in Arabic by default for links from Instagram, do that.
+- The 9 Dec reel with the caption "huslprogramming.com/quiz": archive it or change the caption, since links in captions can't be clicked.
+
+### After the fixes: about 86/100
+What's left isn't a rewrite: a client result reel, bigger cover text, and a face photo.
 
 ## 2. Story sequence for today
 
@@ -74,7 +76,7 @@ The poll answers in frame 5 tell us how to pitch the training to failure reel, a
 ```
 أهلاً يا معلم 🙏 أسهل حاجة تعمل الكويز ده الأول، 4 أسئلة وبيطلعلك البرنامج اللي يناسبك:
 huslprogramming.com/quiz
-{{price / what they get}}
+أول شهرين بـ 9.900 دينار بدل 30، وبعدها 15 دينار في الشهر وتقدر تلغي في أي وقت.
 لو عندك أي سؤال قبل ما تبدأ ابعتلي هنا.
 ```
 

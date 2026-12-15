@@ -544,10 +544,10 @@ const R={
   cond:[44,946,524,1141], general:[555,946,1035,1141], hyrox:[44,1172,524,1374], bjj:[555,1172,1035,1374],
   d5:[44,1121,1035,1310],
   beg:[44,469,1035,688], inter:[44,718,1035,943], adv:[44,970,1035,1193],
-  age:[44,475,356,736], height:[384,475,696,736], weight:[724,475,1036,736], find:[402,1064,1036,1204],
+  age:[44,475,356,736], height:[384,475,696,736], weight:[724,475,1036,736], find:[402,1844,1036,1984],
   join:[42,1850,1036,1992], price:[86,833,995,1208],
 };
-const QX=395-278, QY=140, QW=556, QH=790;
+const QH=790, QW=Math.round(QH*1080/2022), QX=395-QW/2, QY=140;   // whole screenshot, no crop
 
 function scene(t){
   window.TINT=null; window.METER='';
@@ -562,7 +562,7 @@ function scene(t){
     s+=rcard(ks,'❌ برامج النت');
   }
   else if(k===1){   // 4 questions and your program is ready
-    s+=phone(ks,'quiz2/login.jpg',QX,QY,QW,QH,1080,2022,160);
+    s+=phone(ks,'quiz2/login.jpg',QX,QY,QW,QH);
     const tp=ks-1.2; if(tp>0&&tp<0.05) ev('tap1',1,t,'tick'); s+=hl(R.journey,tp)+tapAt(R.journey,tp);
     s+=gcard(ks,'4 أسئلة = برنامجك جاهز ✅');
   }
@@ -586,16 +586,16 @@ function scene(t){
   }
   else if(k===5){   // about you
     const lf=t-S(13)-T[13].dur*0.55;
-    s+=phone(ks,'quiz2/q4_about_compact.jpg',QX,QY,QW,QH,1080,1242);
+    s+=phone(ks,'quiz2/q4_about.jpg',QX,QY,QW,QH);
     [['age',3],['height',4],['weight',5]].forEach(([key,w],n)=>{ const l=t-S(12)-wAt(12,w)+0.1; if(l>0){ ev('ab'+n,1,t,'tick'); s+=hl(R[key],l); } });
     if(lf>0) ev('find',1,t,'tick'); s+=hl(R.find,lf)+tapAt(R.find,lf);
     s+=gcard(ks,'سؤال 4: عنك 📏',GOLD,10,440); s+=steps(4);
   }
   else if(k===6){   // result
     const lj=ks-T[14].dur*0.8;
-    s+=phone(ks,'quiz2/result_blur.jpg',QX,QY,QW,QH,1080,2022,520*inout((lj+0.7)/0.5));
+    s+=phone(ks,'quiz2/result_blur.jpg',QX,QY,QW,QH);
     if(ks>0.05) ev('res',1,t,'ding');
-    if(lj<-0.7) s+=hl(R.price,ks-0.4); if(lj>0) ev('join',1,t,'tick'); s+=tapAt(R.join,lj);
+    s+=hl(R.price,ks-0.4); if(lj>0) ev('join',1,t,'tick'); s+=tapAt(R.join,lj);
     s+=gcard(ks,'🎯 برنامجك جاهز');
     if(ks>0.2) s+=`<g transform="translate(0 -200)">${confetti(ks-0.2)}</g>`;
   }
@@ -608,7 +608,7 @@ function scene(t){
     s+=gcard(ks,'الكوتش بيراجع بنفسه 👀',GOLD,10,560);
   }
   else if(k===8){   // inside the app: big phone, one tag at a time over the bottom of the screen
-    const AW=507, AH=940, AX=395-AW/2, AY=-20, dur=(S(18)-S(16)), u=clamp(ks/dur);
+    const AH=940, AW=Math.round(AH*540/1125), AX=395-AW/2, AY=-20, dur=(S(18)-S(16)), u=clamp(ks/dur);
     const n=Math.min(117, 1+Math.floor(u*116)), img=`appf/f${String(n).padStart(3,'0')}.jpg`;
     s+=phone(ks,img,AX,AY,AW,AH,540,1125);
     const tg=[[0.0,'📱 جوه الأبلكيشن'],[1.4,'📅 كل يوم متشرح'],[wAt(16,9)+0.2,'🎥 فيديو لكل تمرين'],[T[16].dur+0.3,'📝 سجّل أوزانك'],[dur+5,'']];
@@ -628,7 +628,7 @@ function scene(t){
     const imgs=['quiz2/q1_goal.jpg','quiz2/q2_days.jpg','quiz2/q3_exp.jpg','quiz2/q4_about.jpg','quiz2/result_blur.jpg'];
     const per=0.55, idx=Math.min(4,Math.floor(Math.max(0,ks-0.3)/per));
     if(ks>0.3) ev('flip'+idx,1,t,'tick');
-    s+=phone(ks,imgs[idx],QX,QY+20,QW,QH-20);
+    { const h=QH-20, w=Math.round(h*1080/2022); s+=phone(ks,imgs[idx],395-w/2,QY+20,w,h); }
     const rt=ks-(0.3+4*per+0.4);
     if(rt>0){ ev('ready',1,t,'ding'); s+=confetti(rt);
       s+=`<g transform="translate(395 520) scale(${back(rt/0.35)})"><rect x="-250" y="-66" width="500" height="132" rx="36" fill="${GOLD}"/><text x="0" y="8" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#0d0f13" direction="rtl">برنامجك جاهز ✅</text></g>`; }

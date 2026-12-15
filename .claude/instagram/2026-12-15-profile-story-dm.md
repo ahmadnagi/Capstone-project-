@@ -98,13 +98,24 @@ No selling, no link, no follow-up sequence.
 
 ## 4. Repositioning: a coach who sells a program, not a myth-busting page
 
-### Bio (replaces Fix 1 above, 100 of 150 characters)
+### Bio (English, replaces Fix 1 above)
+Pick one:
 ```
-برنامج تمرين أونلاين متفصّل على هدفك ومستواك
-كوتش معتمد ISSA وبنافس في Hyrox
-👇 4 أسئلة وتعرف برنامجك
+Online coaching: training + nutrition in one app
+Every program approved by me | ISSA Certified
+👇 4 questions to find your program
 ```
-Line 1 is what they buy. Line 2 is why they trust you. Line 3 is the door.
+```
+Your training + nutrition plan, built for you
+Every program approved by me | ISSA Certified
+👇 Find your program in 4 questions
+```
+```
+Online coaching built for your goal & level
+Training + nutrition in one app | ISSA Certified
+👇 Find your program in 4 questions
+```
+Leave "nutrition" out until the nutrition plans are live in the app.
 
 ### Pinned
 Keep the three competition photos. They're your proof that the coach actually trains, and that's a selling point. When the "how it works + price" reel exists, swap it in for the lowest one (Atlas stone, 2.3K).

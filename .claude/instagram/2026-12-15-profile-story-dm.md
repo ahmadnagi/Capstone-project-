@@ -35,11 +35,11 @@ Pulled live from @theahmadnagi on 15 Dec 2026 (6,772 followers, 418 posts), plus
 | 2 | Cardio / "هتخس 5 كيلو" (AR) | 45.5K views |
 | 3 | Hyrox photo | 9.6K. Shows you compete and don't just talk. |
 
-When you have it, a reel that walks through the quiz and the 9.900 KWD offer, or a client result, takes slot 3.
+When you have it, the how-it-works reel (no prices) or a client result takes slot 3.
 
 ### Fix 3: highlights
 - "Testimonials" → **نتايج العملاء**, moved first.
-- "Programming" → **البرامج**, and add a frame with the price (9.900 KWD for the first 2 months, then 15 KWD/month) and how the quiz works.
+- "Programming" → **البرامج**, and add a frame showing how the quiz works. No prices anywhere (they change by region).
 - Add **ابدأ هنا**: who you are, the 15 years story and what you coach.
 - Remove the motorbike ⚡, or keep it last.
 
@@ -116,6 +116,15 @@ Training + nutrition in one app | ISSA Certified
 👇 Find your program in 4 questions
 ```
 Leave "nutrition" out until the nutrition plans are live in the app.
+
+### Final pick (15 Dec, mixed English + Arabic)
+Name field: `Ahmad Nagi | Online Coach` (or `Ahmad Nagi | كوتش أونلاين` for Arabic search).
+```
+Online Coach | ISSA Certified
+برنامج تمرين معمول ليك ومتابعة مني شخصيًا
+👇 4 questions = your program
+```
+No prices in the bio, highlights or reels: they change by region.
 
 ### Pinned
 Keep the three competition photos. They're your proof that the coach actually trains, and that's a selling point. When the "how it works + price" reel exists, swap it in for the lowest one (Atlas stone, 2.3K).

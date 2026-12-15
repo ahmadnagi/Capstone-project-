@@ -95,3 +95,32 @@ No selling, no link, no follow-up sequence.
 ```
 شكراً إنك كتبتلي 🙏 أنا فاهمك. أخبارك إيه النهارده؟
 ```
+
+## 4. Repositioning: a coach who sells a program, not a myth-busting page
+
+### Bio (replaces Fix 1 above, 100 of 150 characters)
+```
+برنامج تمرين أونلاين متفصّل على هدفك ومستواك
+كوتش معتمد ISSA وبنافس في Hyrox
+👇 4 أسئلة وتعرف برنامجك
+```
+Line 1 is what they buy. Line 2 is why they trust you. Line 3 is the door.
+
+### Pinned
+Keep the three competition photos. They're your proof that the coach actually trains, and that's a selling point. When the "how it works + price" reel exists, swap it in for the lowest one (Atlas stone, 2.3K).
+
+### Highlights order
+Instagram has no drag-to-reorder. The highlight you added a story to most recently jumps to the front. To move Testimonials first:
+1. Post any story (a client message, a check-in screenshot).
+2. Add it to Testimonials. It moves to the front.
+Do Programming first, then Testimonials, and you end with Testimonials → Programming → the rest.
+
+### Content mix, 3–4 reels a week
+| Type | Per week | Job | Examples |
+|---|---|---|---|
+| Value (myths, form fixes) | 2 | Reach new people | training to failure, lateral raise |
+| Inside the program | 1 | Show what they buy | how the quiz picks your program; a day from the 3-day plan; what a check-in looks like |
+| Proof | 1 every 1–2 weeks | Trust | a client result or message (with their permission) |
+| Objections | rotating | Remove the "but" | "مبتدئ؟", "مش عندي وقت", "ليه أدفع وفيه برامج ببلاش؟" |
+
+Every reel keeps the quiz outro, so value reels sell too.

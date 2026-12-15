@@ -619,8 +619,7 @@ function scene(t){
     if(b>0){ ev('gift',1,t,'thud'); const p=back(b/0.3);
       s+=`<g transform="translate(395 330) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="190">🎁</text></g>`;
       s+=`<g transform="translate(395 520) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="78" fill="${GOLD}" direction="rtl">خصم على أول شهرين</text></g>`; }
-    if(c>0){ ev('o1',1,t,'pop'); s+=ftag(c,395,660,'🌍 السعر حسب بلدك',420); }
-    if(d>0){ ev('o2',1,t,'pop'); s+=ftag(d,395,760,'🔥 الحق العرض',340); }
+    if(c>0){ ev('o1',1,t,'pop'); s+=ftag(c,395,680,'🔥 الحق العرض',340); }
     const pulse=1+0.05*Math.sin(t*8);
     s+=`<g transform="translate(395 70) scale(${back(ks/0.35)*pulse})" opacity="${clamp(ks/0.1)}"><rect x="-260" y="-50" width="520" height="100" rx="50" fill="${GOLD}"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#0d0f13" direction="rtl">⭐ عرض الإطلاق</text></g>`;
   }

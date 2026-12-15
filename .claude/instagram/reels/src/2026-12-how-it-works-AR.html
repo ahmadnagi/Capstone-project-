@@ -591,7 +591,7 @@ function scene(t){
     s+=gcard(ks,'سؤال 4: عنك 📏',GOLD,70,440); s+=steps(4);
   }
   else if(k===6){   // result
-    s+=phone(ks,'quiz2/result.jpg',QX,QY,QW,QH);
+    s+=phone(ks,'quiz2/result_blur.jpg',QX,QY,QW,QH);
     if(ks>0.05) ev('res',1,t,'ding');
     s+=hl(R.price,ks-0.4);
     const lj=ks-T[14].dur*0.8; if(lj>0) ev('join',1,t,'tick'); s+=tapAt(R.join,lj);
@@ -614,19 +614,18 @@ function scene(t){
     tg.forEach(([at,tx,y],n)=>{ const l=ks-at-0.3; if(l>0) ev('tg'+n,1,t,'pop'); s+=ftag(l,165,y,tx,290); });
     s+=gcard(ks,'📱 جوه الأبلكيشن',GOLD,70,460);
   }
-  else if(k===9){   // offer
-    const a=ks-0.2, b=ks-0.9, c=ks-1.9;
-    s+=`<g opacity="${clamp(a/0.15)}"><text x="395" y="300" text-anchor="middle" font-size="90" fill="#8a8f98">30 KWD</text>`;
-    if(a>0.4){ const sp=ease((a-0.4)/0.3); s+=`<line x1="215" y1="270" x2="${215+360*sp}" y2="${270-30*sp}" stroke="#ff4d4d" stroke-width="12" stroke-linecap="round"/>`; }
-    s+=`</g>`;
-    if(b>0){ ev('price',1,t,'thud'); const p=back(b/0.3);
-      s+=`<g transform="translate(395 470) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="150" fill="${GOLD}">9.900</text><text x="0" y="100" text-anchor="middle" font-size="54" fill="#fff">KWD · أول شهرين</text></g>`; }
-    if(c>0) s+=ftag(c,395,720,'بعدها 15 KWD/شهر • تلغي في أي وقت',620);
+  else if(k===9){   // offer, no price (price depends on the viewer's country)
+    const b=ks-0.5, c=ks-1.4, d=ks-2.2;
+    if(b>0){ ev('gift',1,t,'thud'); const p=back(b/0.3);
+      s+=`<g transform="translate(395 330) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="190">🎁</text></g>`;
+      s+=`<g transform="translate(395 520) scale(${p})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="78" fill="${GOLD}" direction="rtl">خصم على أول شهرين</text></g>`; }
+    if(c>0){ ev('o1',1,t,'pop'); s+=ftag(c,395,660,'🌍 السعر حسب بلدك',420); }
+    if(d>0){ ev('o2',1,t,'pop'); s+=ftag(d,395,760,'🔥 الحق العرض',340); }
     const pulse=1+0.05*Math.sin(t*8);
     s+=`<g transform="translate(395 70) scale(${back(ks/0.35)*pulse})" opacity="${clamp(ks/0.1)}"><rect x="-260" y="-50" width="520" height="100" rx="50" fill="${GOLD}"/><text x="0" y="6" text-anchor="middle" dominant-baseline="middle" font-size="50" fill="#0d0f13" direction="rtl">⭐ عرض الإطلاق</text></g>`;
   }
   else {   // CTA: link in bio, quiz flips, ready
-    const imgs=['quiz2/q1_goal.jpg','quiz2/q2_days.jpg','quiz2/q3_exp.jpg','quiz2/q4_about.jpg','quiz2/result.jpg'];
+    const imgs=['quiz2/q1_goal.jpg','quiz2/q2_days.jpg','quiz2/q3_exp.jpg','quiz2/q4_about.jpg','quiz2/result_blur.jpg'];
     const per=0.55, idx=Math.min(4,Math.floor(Math.max(0,ks-0.3)/per));
     if(ks>0.3) ev('flip'+idx,1,t,'tick');
     s+=phone(ks,imgs[idx],QX,QY+20,QW,QH-20);

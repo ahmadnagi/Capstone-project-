@@ -37,7 +37,7 @@
 <svg id="logo" width="1080" height="140" viewBox="0 0 1080 140"><text id="lg1" x="540" y="80" text-anchor="middle" font-size="84" font-weight="900" fill="#fff" letter-spacing="9">HUSL</text><text id="lg2" x="540" y="120" text-anchor="middle" font-size="25" font-weight="900" fill="#c6ff3d" lengthAdjust="spacing">PROGRAMMING</text></svg>
 <script>
 const TIMES = window.TIMES;   // [{text,start,dur}] injected
-const HL = [["كالندر."],[],[],["انت."],[],[],["واحدة"],["أكتر"],["كيلو","عدة"],["20"],["22.5،"],["25","التقدم."],["6","8","تزوّد"],["نسجّل"],["نكسر"],["نتيجة."],["اللينك","البايو."],["4","أنسب"]];
+const HL = [["كالندر."],[],[],["انت."],[],[],["واحدة"],["أكتر"],["كيلو","عدة"],["20"],["22.5،"],["25","التقدم."],["6","8","تزوّد"],["نسجّل"],["نعمل"],["نتيجة."],["اللينك","البايو."],["4","أنسب"]];
 const RED = [[],["بنغيّر"],["بتتلخبط."],["المتلخبط"],["جديد"],["ولا"],[],[],[],[],[],[],[],[],[],["يفاجئها…"],[],[]];
 const T = TIMES.map((b,i)=>({s:b.text, start:b.start, dur:b.dur, h:HL[i]||[], r:RED[i]||[], n:b.text.split(/\s+/).length}));
 const TOTAL = window.TOTAL;
@@ -425,14 +425,14 @@ function raiser(o){
   g+=`<path d="M150 ${238-sh} Q178 ${200-sh*0.9} 196 ${190-sh*0.5} L224 ${190-sh*0.5} Q242 ${200-sh*0.9} 270 ${238-sh} Z" fill="${shirt}"/>`;
   } else {
   // bare V-shaped torso, then the tank / stringer over it
-  g+=`<path d="M108 ${236-sh} L312 ${236-sh} L282 392 L138 392 Z" fill="${skin}" stroke="${skin}" stroke-width="20" stroke-linejoin="round"/>`;
+  g+=`<path d="M108 ${236-sh} L312 ${236-sh} L286 340 L134 340 Z" fill="${skin}" stroke="${skin}" stroke-width="20" stroke-linejoin="round"/>`;
   g+=`<path d="M150 ${238-sh} Q178 ${196-sh*0.9} 196 ${186-sh*0.5} L224 ${186-sh*0.5} Q242 ${196-sh*0.9} 270 ${238-sh} Z" fill="${skin}"/>`;
   if(shred){ // traps, pec line, serratus, lats
     g+=`<path d="M164 ${226-sh} Q190 ${206-sh} 204 ${200-sh*0.5}" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/><path d="M256 ${226-sh} Q230 ${206-sh} 216 ${200-sh*0.5}" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/>`;
     for(const sd of [-1,1]){ for(let k=0;k<3;k++) g+=`<path d="M${210+sd*(78-k*4)} ${286+k*20} q${-sd*12} 6 ${-sd*18} 14" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/>`; }
   }
   const strap = otype==='stringer' ? 10 : 22, arm = otype==='stringer' ? 64 : 40;
-  g+=`<path d="M${166-strap} ${200-sh} L${166+strap} ${200-sh} Q210 ${262} ${254-strap} ${200-sh} L${254+strap} ${200-sh} Q${262+arm*0.3} ${250} ${286-arm*0.35} ${280+arm} Q${290} 340 282 392 L138 392 Q130 340 ${134+arm*0.35} ${280+arm} Q${158-arm*0.3} 250 ${166-strap} ${200-sh} Z" fill="${shirt}" stroke="${shirt}" stroke-width="6" stroke-linejoin="round"/>`;
+  g+=`<path d="M${166-strap} ${200-sh} L${166+strap} ${200-sh} Q210 ${262} ${254-strap} ${200-sh} L${254+strap} ${200-sh} Q${262+arm*0.3} ${250} ${286-arm*0.35} ${280+arm} Q${292} 340 286 404 L134 404 Q128 340 ${134+arm*0.35} ${280+arm} Q${158-arm*0.3} 250 ${166-strap} ${200-sh} Z" fill="${shirt}" stroke="${shirt}" stroke-width="6" stroke-linejoin="round"/>`;
   if(shred) g+=`<path d="M168 ${272} Q210 ${292} 252 ${272}" stroke="rgba(0,0,0,.22)" stroke-width="4" fill="none"/>`;
   g+=`<text x="210" y="332" text-anchor="middle" font-size="28" font-weight="900" fill="${logoCol}" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="346" text-anchor="middle" font-size="9" font-weight="900" fill="#c6ff3d" letter-spacing="1.4">PROGRAMMING</text>`;
   }
@@ -558,6 +558,7 @@ function ftag(lt, x, y, txt, w=290){
 function wAt(i,k){ return T[i].dur*0.85/T[i].n*k; }
 const QH=790, QW=Math.round(QH*1080/2022), QX=395-QW/2, QY=140;   // whole screenshot, no crop
 // ---------- muscle confusion reel: "2 versions of you" ----------
+window.OUTFIT={type:'tank',col:'#f2f2f2',shred:true,logo:'#0d0f13'};
 const SC=[0,1,2,3,4,4,5,5,5,6,6,6,7,8,8,9,10,10];
 const LIME='#c6ff3d', CYAN='#7fd3ff';
 const EX=['Curls','Burpees','Yoga 🧘','Leg Press','Cable Fly','Zumba 💃','Kettlebell','TRX','Box Jump','Pec Deck'];

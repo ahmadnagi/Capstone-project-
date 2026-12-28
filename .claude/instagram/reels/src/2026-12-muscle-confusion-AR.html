@@ -629,7 +629,7 @@ function block8(cx,y,n,lt){
 
 // ---- app-scene callouts: A = push notification, B = sticky note, C = before/after card
 function appTag(n,l,txt){
-  const st=window.TAGSTYLE||'C';
+  const st=window.TAGSTYLE||'B';
   if(st==='A'){   // notification banner sliding down over the phone top
     const y=-120+ease(l/0.35)*290, BODY=['كل عدة بتتسجل 📝','وكل وزن بيتسجل ⚖️','المرة الجاية: 22.5 kg 🎯'];
     return `<g transform="translate(395 ${y})" opacity="${clamp(l/0.12)}" style="filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))"><rect x="-320" y="-70" width="640" height="150" rx="34" fill="rgba(245,243,238,.97)"/>
@@ -643,7 +643,7 @@ function appTag(n,l,txt){
       <rect x="-150" y="-150" width="300" height="300" fill="#ffe14d"/><rect x="-60" y="-168" width="120" height="36" fill="rgba(255,255,255,.55)" transform="rotate(-4)"/>
       <text x="0" y="-70" text-anchor="middle" dominant-baseline="middle" font-size="84">${NOTE[0]}</text>
       <text x="0" y="22" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#0d0f13" direction="rtl">${NOTE[1]}</text>
-      <text x="0" y="92" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#c0392b" direction="rtl">${NOTE[2]}</text></g>`;
+      <text x="0" y="92" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#c0392b" direction="${n===2?'ltr':'rtl'}">${NOTE[2]}</text></g>`;
     return s;
   }
   // C: big glass card on the lower half of the phone

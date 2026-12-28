@@ -401,7 +401,9 @@ let J={};   // joint positions in stage coords from the last raiser() call
 // o.xray = {a, delt, trap, legs} with states off|on|good
 function raiser(o){
   const t=o.t||0, st=clamp(o.strain||0), X=o.xray, xa=X?clamp(X.a??1):0;
-  const skin='#c99470', skinD='#b07e5c', shirt=window.SHIRT||'#9aa1ab', shorts='#262a33';
+  const OF=o.outfit||window.OUTFIT||{}, otype=OF.type||'tee', shred=!!OF.shred;
+  const skin='#c99470', skinD='#b07e5c', skinL='#dcaa84', skinS='#9c6b4b', shirt=OF.col||window.SHIRT||'#9aa1ab', shorts=OF.shorts||'#262a33';
+  const logoCol=OF.logo||'#ffffff';
   const dip=(o.dip||0)*46, sh=clamp(o.shrug||0)*44;
   const th=clamp(o.h)*Math.PI/2*0.98 + 0.12;
   const toS=(lx,ly)=>[o.x+lx*o.s, o.y+ly*o.s];
@@ -417,9 +419,23 @@ function raiser(o){
   g+=`<g transform="translate(0 ${dip})">`;
   g+=`<path d="M142 372 L278 372 L286 488 L218 488 L210 436 L202 488 L134 488 Z" fill="${shorts}" stroke="${shorts}" stroke-width="8" stroke-linejoin="round"/>`;
   g+=`<text x="166" y="470" text-anchor="middle" font-size="17" font-weight="900" fill="#c6ff3d" letter-spacing="1">HUSL</text>`;
+  if(otype==='tee'){
   g+=`<path d="M116 232 L304 232 L284 392 L136 392 Z" fill="${shirt}" stroke="${shirt}" stroke-width="22" stroke-linejoin="round"/>`;
-  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#ffffff" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c6ff3d" letter-spacing="1.6">PROGRAMMING</text>`;
+  g+=`<text x="210" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="${logoCol}" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="328" text-anchor="middle" font-size="10.5" font-weight="900" fill="#c6ff3d" letter-spacing="1.6">PROGRAMMING</text>`;
   g+=`<path d="M150 ${238-sh} Q178 ${200-sh*0.9} 196 ${190-sh*0.5} L224 ${190-sh*0.5} Q242 ${200-sh*0.9} 270 ${238-sh} Z" fill="${shirt}"/>`;
+  } else {
+  // bare V-shaped torso, then the tank / stringer over it
+  g+=`<path d="M108 ${236-sh} L312 ${236-sh} L282 392 L138 392 Z" fill="${skin}" stroke="${skin}" stroke-width="20" stroke-linejoin="round"/>`;
+  g+=`<path d="M150 ${238-sh} Q178 ${196-sh*0.9} 196 ${186-sh*0.5} L224 ${186-sh*0.5} Q242 ${196-sh*0.9} 270 ${238-sh} Z" fill="${skin}"/>`;
+  if(shred){ // traps, pec line, serratus, lats
+    g+=`<path d="M164 ${226-sh} Q190 ${206-sh} 204 ${200-sh*0.5}" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/><path d="M256 ${226-sh} Q230 ${206-sh} 216 ${200-sh*0.5}" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/>`;
+    for(const sd of [-1,1]){ for(let k=0;k<3;k++) g+=`<path d="M${210+sd*(78-k*4)} ${286+k*20} q${-sd*12} 6 ${-sd*18} 14" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/>`; }
+  }
+  const strap = otype==='stringer' ? 10 : 22, arm = otype==='stringer' ? 64 : 40;
+  g+=`<path d="M${166-strap} ${200-sh} L${166+strap} ${200-sh} Q210 ${262} ${254-strap} ${200-sh} L${254+strap} ${200-sh} Q${262+arm*0.3} ${250} ${286-arm*0.35} ${280+arm} Q${290} 340 282 392 L138 392 Q130 340 ${134+arm*0.35} ${280+arm} Q${158-arm*0.3} 250 ${166-strap} ${200-sh} Z" fill="${shirt}" stroke="${shirt}" stroke-width="6" stroke-linejoin="round"/>`;
+  if(shred) g+=`<path d="M168 ${272} Q210 ${292} 252 ${272}" stroke="rgba(0,0,0,.22)" stroke-width="4" fill="none"/>`;
+  g+=`<text x="210" y="332" text-anchor="middle" font-size="28" font-weight="900" fill="${logoCol}" fill-opacity=".92" letter-spacing="3">HUSL</text><text x="210" y="346" text-anchor="middle" font-size="9" font-weight="900" fill="#c6ff3d" letter-spacing="1.4">PROGRAMMING</text>`;
+  }
   g+=photoHead(o.mood||'normal', st, t, 210, 92, 0, 290);
   const arms=[];
   for(const side of [-1,1]){
@@ -429,9 +445,15 @@ function raiser(o){
     arms.push({side,shx,shy,elx,ely,hx,hy});
     if(o.glow && !X){ const c=o.glow==='green'?'#c6ff3d':'#ff4d4d', pulse=0.55+0.35*Math.sin(t*9);
       g+=`<circle cx="${shx+side*6}" cy="${shy}" r="46" fill="${c}" opacity="${pulse*0.5}" style="filter:blur(8px)"/>`; }
-    g+=`<line x1="${shx}" y1="${shy}" x2="${elx}" y2="${ely}" stroke="${skinD}" stroke-width="38" stroke-linecap="round"/>`;
-    g+=`<circle cx="${shx}" cy="${shy}" r="27" fill="${shirt}"/>`;
-    g+=`<line x1="${elx}" y1="${ely}" x2="${hx}" y2="${hy}" stroke="${skin}" stroke-width="32" stroke-linecap="round"/>`;
+    const big=shred?1.2:1;
+    g+=`<line x1="${shx}" y1="${shy}" x2="${elx}" y2="${ely}" stroke="${skinD}" stroke-width="${38*big}" stroke-linecap="round"/>`;
+    if(shred){ const mx=shx+(elx-shx)*0.55, my=shy+(ely-shy)*0.55, an=Math.atan2(ely-shy,elx-shx)*180/Math.PI;
+      g+=`<ellipse cx="${mx}" cy="${my}" rx="34" ry="21" fill="${skin}" transform="rotate(${an} ${mx} ${my})"/><ellipse cx="${mx-3}" cy="${my-5}" rx="18" ry="8" fill="${skinL}" opacity=".7" transform="rotate(${an} ${mx} ${my})"/>`; }
+    if(otype==='tee') g+=`<circle cx="${shx}" cy="${shy}" r="27" fill="${shirt}"/>`;
+    else { g+=`<circle cx="${shx}" cy="${shy}" r="${shred?32:27}" fill="${skin}"/>`;
+      if(shred) g+=`<path d="M${shx-side*18} ${shy-20} Q${shx+side*30} ${shy-18} ${shx+side*26} ${shy+22}" stroke="${skinL}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/><path d="M${shx-side*4} ${shy+26} Q${shx+side*16} ${shy+30} ${shx+side*30} ${shy+14}" stroke="${skinS}" stroke-width="4" fill="none" opacity=".7"/>`; }
+    g+=`<line x1="${elx}" y1="${ely}" x2="${hx}" y2="${hy}" stroke="${skin}" stroke-width="${32*big}" stroke-linecap="round"/>`;
+    if(shred) g+=`<path d="M${elx+(hx-elx)*0.2} ${ely+(hy-ely)*0.2} q6 18 0 34" stroke="${skinS}" stroke-width="3" fill="none" opacity=".6" transform="translate(${side*4} 0)"/>`;
     g+=plateDB(hx, hy, o.db||30, o.dbCol||'#7fd3ff');
     g+=`<circle cx="${hx}" cy="${hy}" r="16" fill="${skin}"/>`;
     if(o.streak) for(let k=0;k<3;k++){ const yy=hy-60-k*38, xx=hx+side*(k-1)*14;

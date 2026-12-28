@@ -626,6 +626,43 @@ function block8(cx,y,n,lt){
   return s;
 }
 
+
+// ---- app-scene callouts: A = push notification, B = sticky note, C = before/after card
+function appTag(n,l,txt){
+  const st=window.TAGSTYLE||'C';
+  if(st==='A'){   // notification banner sliding down over the phone top
+    const y=-120+ease(l/0.35)*290, BODY=['كل عدة بتتسجل 📝','وكل وزن بيتسجل ⚖️','المرة الجاية: 22.5 kg 🎯'];
+    return `<g transform="translate(395 ${y})" opacity="${clamp(l/0.12)}" style="filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))"><rect x="-320" y="-70" width="640" height="150" rx="34" fill="rgba(245,243,238,.97)"/>
+      <rect x="-292" y="-46" width="74" height="74" rx="18" fill="${GOLD}"/><text x="-255" y="-4" text-anchor="middle" dominant-baseline="middle" font-size="44" fill="#0d0f13">H</text>
+      <text x="-196" y="-24" font-size="26" fill="#6b6f78">HUSL Programming • now</text>
+      <text x="40" y="38" text-anchor="middle" font-size="46" fill="#0d0f13">${BODY[n]}</text></g>`;
+  }
+  if(st==='B'){   // sticky note slapped on the phone, with an arrow to the logged row
+    const p=back(l/0.3), NOTE=[['📝','كل عدة','بتتسجل'],['⚖️','وكل وزن','بيتسجل'],['🎯','المرة الجاية','22.5 kg']][n];
+    let s=`<g transform="translate(560 620) rotate(${-7+n*5}) scale(${p})" opacity="${clamp(l/0.1)}" style="filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))">
+      <rect x="-150" y="-150" width="300" height="300" fill="#ffe14d"/><rect x="-60" y="-168" width="120" height="36" fill="rgba(255,255,255,.55)" transform="rotate(-4)"/>
+      <text x="0" y="-70" text-anchor="middle" dominant-baseline="middle" font-size="84">${NOTE[0]}</text>
+      <text x="0" y="22" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#0d0f13" direction="rtl">${NOTE[1]}</text>
+      <text x="0" y="92" text-anchor="middle" dominant-baseline="middle" font-size="54" fill="#c0392b" direction="rtl">${NOTE[2]}</text></g>`;
+    return s;
+  }
+  // C: big glass card on the lower half of the phone
+  const p=back(l/0.3);
+  let s=`<g transform="translate(395 720) scale(${p})" opacity="${clamp(l/0.1)}" style="filter:drop-shadow(0 14px 30px rgba(0,0,0,.7))"><rect x="-330" y="-150" width="660" height="300" rx="36" fill="rgba(13,15,19,.94)" stroke="${LIME}" stroke-width="6"/>`;
+  if(n<2){
+    const icon=n?'⚖️':'📝', top=n?'وكل وزن':'كل عدة', sub=n?'20 kg':'10 reps';
+    s+=`<text x="0" y="-62" text-anchor="middle" dominant-baseline="middle" font-size="90">${icon}</text>
+        <text x="0" y="40" text-anchor="middle" dominant-baseline="middle" font-size="64" fill="#fff" direction="rtl">${top} بيتسجل</text>
+        <text x="0" y="110" text-anchor="middle" dominant-baseline="middle" font-size="40" fill="${LIME}">${sub} ✅</text>`;
+  } else {
+    const a=clamp((l-0.35)/0.4);
+    s+=`<text x="190" y="-92" text-anchor="middle" font-size="32" fill="#8a8f98">المرة اللي فاتت</text><text x="-160" y="-92" text-anchor="middle" font-size="32" fill="${LIME}">🎯 المرة الجاية</text>
+        <text x="190" y="20" text-anchor="middle" dominant-baseline="middle" font-size="96" fill="#8a8f98">20</text><text x="190" y="92" text-anchor="middle" font-size="36" fill="#8a8f98">kg</text>
+        <path d="M100 20 L${100-110*a} 20" stroke="${LIME}" stroke-width="12" stroke-linecap="round"/>${a>0.9?`<path d="M12 0 L-10 20 L12 40" stroke="${LIME}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+        <g transform="translate(-160 20) scale(${back((l-0.6)/0.3)})"><text x="0" y="0" text-anchor="middle" dominant-baseline="middle" font-size="110" fill="${LIME}">22.5</text></g><text x="-160" y="92" text-anchor="middle" font-size="36" fill="${LIME}">kg</text>`;
+  }
+  return s+`</g>`;
+}
 function scene(t){
   window.TINT=null; window.METER='';
   let i=0; for(let k=0;k<T.length;k++) if(t>=T[k].start-0.05) i=k;
@@ -719,7 +756,7 @@ function scene(t){
     const l1=ks-0.8; if(l1>0) ev('row',1,t,'tick'); s+=hl(ROW,l1,LIME)+tapAt([780,300,940,400],l1);
     const tg=[[0.0,'📝 كل عدة بتتسجل'],[2.6,'⚖️ وكل وزن'],[S(14)-S(13),'🎯 المرة الجاية: 22.5 kg'],[99,'']];
     for(let n=0;n<tg.length-1;n++){ const l=ks-tg[n][0]-0.3, nx=ks-tg[n+1][0]-0.3;
-      if(l>0 && nx<0){ ev('tg'+n,1,t,'pop'); s+=ftag(l,395,860,tg[n][1],440); } }
+      if(l>0 && nx<0){ ev('tg'+n,1,t,'pop'); s+=appTag(n,l,tg[n][1]); } }
     s+=gcard(ks,'📱 جوه الأبلكيشن',GOLD,10,440);
   }
   else if(k===9){   // muscle needs a result
